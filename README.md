@@ -21,13 +21,13 @@ stays grey, including app icons until you select them.
 
 ## What's in it
 
-**Bar (glow island).** One island per screen, centred at the bottom.
+**Bar (glow island).** One island per screen, centred at the top.
 - Left: that screen's workspaces, with a dot per window and the horizon line
   under the active one. A soft glow on the island's top edge drifts after it.
   Next to them, the focused window as
   `App  title`, capped so it never reaches the clock. On an empty workspace,
   or on the screen that doesn't have focus, a quiet system glance: `cpu 56°  mem 5.2 GB  updates 13` (temperature turns
-  amber from 85°; updates come from dnf's cache, click to upgrade in kitty).
+  amber from 85°; updates come from dnf's cache, click to upgrade in a terminal).
 - Centre: date and time. Click for a month calendar.
 - Right: modes only while they're on (REC, AWAKE, DND, PERF in amber, SAVER
   in grey), volume and battery meters, and a `···` tray drawer. The meters'
@@ -35,14 +35,40 @@ stays grey, including app icons until you select them.
   the level. Scroll the volume to change it, click it to mute. Its label reads BT while the output is a Bluetooth device. The battery
   reads BAT, CHR or AC, glows softly while charging, and a single sweep of
   light runs along it when the charger is plugged in or out.
-- Click the battery for the **power panel**: power profile (saver, balanced,
-  performance, via tuned-ppd), a keep-awake switch, and time left and power draw.
+- Click the sliders button (or the battery, or press `Super+A`) for **Quick
+  settings**.
+
+**Quick settings** (`Super+A`). The switches you use often, so you don't need
+to remember a key for each: Wi-Fi, Bluetooth, night light, do not disturb, keep
+awake and focus mode as tiles (each tile shows its own key, so you learn them
+as you go; `›` on Wi-Fi and Bluetooth opens their Settings page), power mode
+(saver, balanced, performance), volume and laptop / monitor brightness
+sliders, the battery's time left and power draw, and buttons for Settings, lock
+and the power menu. It reads its state when it opens (`scripts/quick.sh`) and
+polls nothing while closed. Keys: arrows and Enter, `1` `2` `3` power mode.
+
+How the pieces fit: the **bar** shows what's on (REC, AWAKE, DND, PERF; click
+one to change it), **Quick settings** switches things in one click,
+**Settings** (`Super+I`) is for choices that need a list (networks, devices,
+themes), and `Super+/` lists every key.
 
 **Launcher** (`Super+D`). Apps, a calculator (`=` or `Super+C`, qalc), emoji
 (`:` or `Super+.`, types into the focused window), and clipboard history
 (`Super+V`, cliphist; `Shift+Delete` removes an entry). Pressing the same key
 again closes it. Also a menu mode for scripts: `scripts/qs-dmenu`, a
-`rofi -dmenu` stand-in, used by the appearance menu.
+`rofi -dmenu` stand-in.
+
+**Settings** (`Super+I`). A floating window with a sidebar, from
+`~/Projects/dotfiles`. **Wi-Fi**: on / off, networks, join (a new password goes
+to `nmcli` through a pipe), forget. **Bluetooth**: on / off, connect, pair,
+remove; the pairing agent (`scripts/bt-agent.py`, `horizon-bt-agent.service`)
+runs only while that page is open, and asks in a prompt (`BtPrompt.qml`).
+**Sound**: output and microphone volume, mute, devices. A page is loaded only
+while it shows, so nothing scans or runs while Settings is closed. **Appearance**
+(`Super+Shift+A` opens it directly): dark or light, GTK theme, icons, cursor and
+font, applied at once by `scripts/appearance.sh`. **About**: the system, memory,
+disk and swap use, software versions, hardware, battery health and displays
+(`scripts/sysinfo.py`); *Copy details* leaves out the user and host name.
 
 **Notifications.** Quickshell is the notification server in this session.
 Popups top right, newest first, with a shrinking horizon line for time left
@@ -84,10 +110,9 @@ five lines; the full text is under "details".
 
 ![The polkit prompt: a dark card over the blurred wallpaper, with polkit's message, the user name, and the password field on the horizon line](docs/screenshot-polkit.jpg)
 
-**Also:** volume and brightness OSD above the bar, power menu that asks before
-logging out, rebooting or shutting down, tray menus for nm-applet and
-blueman drawn in the same style (not Qt's default), and Papirus-Dark icons for
-Quickshell only.
+**Also:** volume and brightness OSD below the bar, power menu that asks before
+logging out, rebooting or shutting down, tray menus drawn in the same style
+(not Qt's default), and Papirus-Dark icons for Quickshell only.
 
 ## Motion
 
@@ -102,9 +127,10 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 - Workspaces drift 20% and cross-fade instead of sliding the full width;
   a 1920 px slide in ~0.3 s jumps 200–400 px per frame and reads as a jerk.
 - New windows fade in fast, so the bright horizon band doesn't flash through.
-- Panels stay mapped (invisible and click-through while closed), are drawn
-  once at startup, and fade in ahead of their rise, so they open on the next
-  frame without a hitch.
+- Panels are mapped only while open or fading out, and fade in ahead of
+  their rise. Keeping them mapped while closed opened them a frame sooner but
+  held ~250 MB of graphics memory (the overview and the ambient screen are
+  full-screen), so memory won.
 - Keys reach Quickshell through Hyprland's global shortcuts
   (`Shortcuts.qml`), not by starting `qs ipc` per key press.
 
@@ -112,7 +138,8 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 
 | Keys | |
 | :--- | :--- |
-| `Super+Return` · `Super+Shift+Return` | kitty · drop-down kitty |
+| `Super+/` | keyboard shortcuts screen (type to filter) |
+| `Super+Return` · `Super+Shift+Return` | terminal (foot) · drop-down terminal |
 | `Super+W` · `Super+E` | Brave Origin · Nautilus (new window) |
 | `Super+B` | show / hide the bar |
 | `Super+Shift+F` | focus mode: do not disturb, bar hidden, windows without focus dimmed; again to restore exactly what was on before |
@@ -130,26 +157,58 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 | `Super+Shift+B` · `Super+Shift+V` · `Super+T` | next window opens right · below · toggle split |
 | `Super+-` · `Super+Shift+-` | scratchpad show · send |
 | `` Super+` `` · `` Super+Shift+` `` · `Super+Shift+N` | notification center · clear all · do not disturb |
-| `Super+N` · `Super+Shift+A` | night light (follows sunset; press to flip it until the next sunrise or sunset) · appearance (GTK theme, icons, cursor, font) |
+| `Super+N` | night light (follows sunset; press to flip it until the next sunrise or sunset) |
+| `Super+I` · `Super+Shift+A` | settings (appearance, about) · settings on Appearance |
 | `Super+[` · `Super+]` | brightness (laptop panel or DDC monitor, whichever is focused) |
 | `Print` · `Alt+Print` · `Ctrl+Print` · `Shift+Print` | screenshot screen · window · area · record area |
-| click the clock · click the battery | calendar · power panel |
+| `Super+A` · click the clock | quick settings · calendar |
 
 Monitors: workspaces 1–5 live on the external Samsung, 6–10 on the laptop,
 and move back when a screen returns. Closing the lid turns the laptop panel
 off only while another screen is connected.
 
+## Install
+
+On Fedora (not Atomic), from the cloned repo, as your own user:
+
+```sh
+./install.sh --dry-run   # what would happen
+./install.sh             # packages, Maple Mono, stow, checks
+```
+
+`--lean` turns off unused services (see "Lower resource use").
+The installer asks whether to add the login theme and the boot themes. To choose
+up front, use `--sddm` (login theme), `--boot` (GRUB and Plymouth), `--themes`
+(both) or `--no-themes`. With `--yes`, themes are installed only if you name
+them. `--wacom` sets up the pad buttons. See `./install.sh --help`. Brave Origin (`Super+W`)
+isn't installed by the script.
+
+- **If it stops** (error, Ctrl+C, power cut), run `./install.sh` again. It keeps
+  the same options, checks what is already in place and does the rest.
+  `--status` shows an unfinished run; `--restart` forgets the saved progress.
+- **Your files:** anything in the way is moved to `~/.horizon-backup/`.
+  `./install.sh --uninstall` unlinks the configs and puts those files back
+  (packages and fonts stay).
+- **Log:** `~/.local/state/horizon-install/install.log` has the installer's own
+  steps and commands; dnf keeps its own log in `/var/log/dnf5.log`.
+- The Maple Mono downloads are checked against SHA-256 hashes pinned in the
+  script. The Hyprland COPR is third-party and limited to the Hyprland packages.
+
+The sections below describe the same steps by hand.
+
 ## Packages (stow, target `~`)
 
 | Package      | Installs to             | What |
 | :----------- | :---------------------- | :--- |
-| `hypr`       | `~/.config/hypr`        | `hyprland.lua` (Lua config, Hyprland 0.57+) split into `modules/`, hypridle, hyprlock (the lock screen's fallback), scripts, wallpaper |
-| `quickshell` | `~/.config/quickshell`  | wallpaper, bar, notifications, OSD, launcher, power menu, power panel, calendar, tray menus, lock screen, polkit prompt |
-| `systemd`    | `~/.config/systemd/user` | `hyprland-session.target` (needed for xdg-desktop-portal) and a drop-in keeping kanshi out of Hyprland |
-| `kitty`      | `~/.config/kitty`       | terminal, same font and colours as foot |
+| `hypr`       | `~/.config/hypr`        | `hyprland.lua` (Lua config, Hyprland 0.57+) split into `modules/`, hypridle, hyprlock (the lock screen's fallback), scripts, the wallpaper (drawn by swaybg, which uses ~150 MB less than drawing it in Quickshell) |
+| `quickshell` | `~/.config/quickshell`  | bar, notifications, OSD, launcher, power menu, quick settings, settings, calendar, tray menus, lock screen, polkit prompt |
+| `systemd`    | `~/.config/systemd/user` | `hyprland-session.target` (needed for xdg-desktop-portal), drop-ins keeping kanshi and the accessibility bus (at-spi) out of Hyprland, and the on-demand Bluetooth pairing agent |
+| `foot`       | `~/.config/foot`        | the terminal, in server mode: `foot-server.socket` starts one server on the first window, and every window is a `footclient` (a few MB each; a kitty window cost ~115 MB) |
+| `kitty`      | `~/.config/kitty`       | kitty's config, same font and colours, kept for switching back (install kitty, and launch it instead of `scripts/term.sh` in `modules/binds.lua`) |
 
 ```sh
-cd ~/hyprwm && stow hypr kitty quickshell systemd
+cd ~/hyprwm && stow hypr foot kitty quickshell systemd
+systemctl --user enable foot-server.socket
 ```
 
 After adding a new file to a package, run `stow -R <package>` so it gets
@@ -165,7 +224,7 @@ COPR, limited to the Hyprland stack so it can't replace Fedora's waybar or kitty
 sudo dnf copr enable sdegler/hyprland
 sudo dnf config-manager setopt "copr:copr.fedorainfracloud.org:sdegler:hyprland.includepkgs=hypr*,aquamarine*,xdg-desktop-portal-hyprland*,glaze*"
 sudo dnf install hyprland hyprlock hypridle hyprpicker hyprpolkitagent hyprsunset \
-  xdg-desktop-portal-hyprland quickshell kitty qt6-qt5compat qt6-qtmultimedia \
+  xdg-desktop-portal-hyprland quickshell foot qt6-qt5compat qt6-qtmultimedia \
   papirus-icon-theme-dark
 ```
 
@@ -175,10 +234,29 @@ hyprlock is the lock screen's fallback. For the boot screens:
 
 Shared with the Sway setup (already installed there): grim, slurp, wl-clipboard,
 cliphist, brightnessctl, ddcutil, playerctl, wf-recorder, jq, libnotify,
-network-manager-applet, blueman, qalculate (qalc), wtype, tuned-ppd.
+network-manager-applet, blueman, qalculate (qalc), wtype, tuned-ppd (or
+power-profiles-daemon after `setup/lean.sh`).
 
 `quickshell/.config/quickshell/data/emoji.tsv` was generated once from
 rofimoji's emoji CSVs (Unicode CLDR names), so the launcher doesn't need rofimoji.
+
+## Login (greetd)
+
+`setup/greetd.sh` (or `./install.sh --greetd`) replaces SDDM with **greetd +
+tuigreet**: a text login on tty1 with the clock, the last user remembered and
+a session picker (F3: Hyprland or Sway). SDDM stays in memory for the whole
+session (~40 MB); greetd stays at ~3 MB and the greeter exits once you're
+logged in. The SDDM theme below is unused while greetd is the login.
+
+```sh
+setup/greetd.sh --dry-run   # what would change
+setup/greetd.sh --test      # the greeter on tty8, before switching (don't log in there)
+setup/greetd.sh             # install and switch (sudo); from the next boot
+setup/greetd.sh --undo      # back to SDDM
+```
+
+If the login doesn't come up after a reboot: Ctrl+Alt+F3, log in on the text
+console, run `~/hyprwm/setup/greetd.sh --undo`, and reboot.
 
 ## Login screen (SDDM)
 
@@ -240,6 +318,32 @@ broken splash falls back to a text passphrase prompt (Esc shows it at any
 time). Last resort: in GRUB press `e`, delete `rhgb quiet`, `Ctrl+X`, then
 `setup/boot.sh --uninstall`.
 
+## Lower resource use
+
+`setup/lean.sh` (or `./install.sh --lean`) takes the resource savings from
+`~/Projects/dotfiles` that are safe on this laptop:
+
+- turns off system services nothing here uses, each only after a check
+  (Stratis, homed, ModemManager, rsyslog, smartd, mcelog, irqbalance, cron,
+  at, avahi): about 80 MB of resident memory, and fewer idle wake-ups
+- replaces the resident ALSA mixer daemon with Fedora's one-shot restore
+- power modes from power-profiles-daemon (~4 MB) instead of tuned +
+  tuned-ppd (two Python daemons, ~42 MB); the bar and Quick settings work the
+  same, and the current mode is kept
+- kernel tuning for zram swap and idle power (`setup/lean/90-horizon-lean.conf`;
+  turns off the hard-lockup detector) and Wi-Fi power saving
+
+```sh
+setup/lean.sh --dry-run   # what would change
+setup/lean.sh             # apply (sudo), no reboot needed
+setup/lean.sh --undo      # turn back on only what it turned off
+```
+
+Left on on purpose: `dnf-makecache.timer` (the bar's update count reads its
+cache), kmscon on the text consoles (the recovery path above) and plocate's
+daily index. Avahi goes too, so network printers and `.local` names aren't
+found by themselves.
+
 ## Wacom tablet (Intuos BT S)
 
 Works over USB and Bluetooth (pair once with `bluetoothctl`, then `trust` it so
@@ -300,4 +404,4 @@ responding, Quickshell isn't running: press `Super+Ctrl+R`.
 kanshi (Hyprland handles monitors itself: `modules/monitors.lua`), waybar,
 dunst, rofi, swayidle/swaylock, foot, the polkit agent. Keep-awake state is separate too
 (`$XDG_RUNTIME_DIR/hypr-keep-awake`). Shared: gsettings (appearance), the
-power profile (tuned-ppd), and the clipboard history.
+power profile (tuned-ppd or power-profiles-daemon), and the clipboard history.
