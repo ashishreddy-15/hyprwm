@@ -1,18 +1,15 @@
-# Horizon login: greetd + gtkgreet in cage (replaces SDDM, which stayed in
-# memory for the whole session, ~40 MB; greetd stays at ~3 MB and the greeter
-# exits once you're logged in). Installed to /etc/greetd/config.toml by
-# setup/greetd.sh, with the look in /etc/greetd/horizon/.
+# Horizon login: greetd + tuigreet, a plain text login on tty1 (replaces
+# SDDM, which stayed in memory for the whole session, ~40 MB; greetd stays at
+# ~3 MB and tuigreet exits once you're logged in). Installed to
+# /etc/greetd/config.toml by setup/greetd.sh, which also sets the console
+# font (Terminus, large).
 #
-#   cage -s        a small Wayland kiosk for the greeter; -s allows Ctrl+Alt+F3
-#   cage -d        no window decorations
-#   cage -m last   only the last screen connected (the external monitor when
-#                  it's plugged in), so the card isn't spread over both
-#   GTK_THEME      dark widgets under the stylesheet
-#   sessions       /etc/greetd/environments (Hyprland first)
+# tuigreet: type the user and password; F2 commands, F3 session (Hyprland
+# or Sway), F12 power. It remembers the last user and their session.
 
 [terminal]
 vt = 1
 
 [default_session]
 user = "greetd"
-command = "env GTK_THEME=Adwaita:dark XCURSOR_THEME=Adwaita XCURSOR_SIZE=24 cage -s -d -m last -- gtkgreet -s /etc/greetd/horizon/gtkgreet.css"
+command = "tuigreet --time --remember --remember-user-session --asterisks --sessions /usr/share/wayland-sessions --cmd /usr/bin/start-hyprland"

@@ -265,19 +265,18 @@ setup/doas.sh --undo     # the package's own doas.conf back
 
 ## Login (greetd)
 
-`setup/greetd.sh` (or `./install.sh --greetd`) replaces SDDM with **greetd**
-and a graphical greeter, **gtkgreet in cage**, in the Horizon look: the dusk
-wallpaper, the clock, user and password over the horizon line on a card on
-the ground below it, and the session (Hyprland or Sway), in Maple Mono and the
-palette (`setup/greetd/gtkgreet.css`). It shows on one screen, the external
-monitor when it's plugged in. SDDM stays in memory for the whole session
-(~40 MB); greetd stays at ~3 MB and the greeter exits once you're logged in.
-The SDDM theme below is unused while greetd is the login.
+`setup/greetd.sh` (or `./install.sh --greetd`) replaces SDDM with **greetd +
+tuigreet**: a plain text login on tty1 with the clock; type your user and
+password, F3 picks the session (Hyprland or Sway), and it remembers the last
+user and their session. The console font becomes Terminus 12x24 (`ter-v24n`
+in `/etc/vconsole.conf`), instead of the default 8x16 that is tiny on these
+screens. SDDM stays in memory for the whole session (~40 MB); greetd stays at
+~3 MB and tuigreet exits once you're logged in. The SDDM theme below is unused
+while greetd is the login.
 
 ```sh
 setup/greetd.sh --dry-run   # what would change
 setup/greetd.sh --test      # the greeter on tty8, before switching (don't log in there)
-                            # (run it again after editing gtkgreet.css)
 setup/greetd.sh             # install and switch (doas); from the next login
 setup/greetd.sh --undo      # back to SDDM
 ```

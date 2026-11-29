@@ -16,7 +16,7 @@
 #   --sddm            also install the login theme (setup/sddm.sh)
 #   --boot            also install the GRUB and Plymouth themes (setup/boot.sh;
 #                     rebuilds the initramfs, read the README first)
-#   --greetd          log in with greetd (gtkgreet in cage) instead of SDDM
+#   --greetd          log in with greetd (tuigreet, a text login) instead of SDDM
 #                     (setup/greetd.sh; ~40 MB less for the whole session)
 #   --lean            also turn off unused system services and tune for
 #                     idle power (setup/lean.sh; --dry-run there shows what)
@@ -265,7 +265,7 @@ package_list() {
     if rpm -q --quiet power-profiles-daemon; then pkgs+=(power-profiles-daemon)
     else pkgs+=(tuned tuned-ppd); fi
     if (( WACOM )); then pkgs+=(python3-evdev); fi
-    if (( GREETD )); then pkgs+=(greetd cage gtkgreet); fi
+    if (( GREETD )); then pkgs+=(greetd tuigreet terminus-fonts-console); fi
     if (( SDDM ));  then pkgs+=(sddm ImageMagick); fi
     if (( BOOT ));  then pkgs+=(plymouth-plugin-script python3-pillow grub2-tools-extra); fi
     printf '%s\n' "${pkgs[@]}"
