@@ -6,7 +6,7 @@ import Quickshell
 //   cpu 56°   mem 5.2 GB   updates 13
 //   cpu      package temperature; amber from 85°, red from 95°
 //   mem      memory in use
-//   updates  pending updates; click: a terminal with `sudo dnf upgrade`
+//   updates  pending updates; click: a terminal with `doas dnf upgrade` (or sudo)
 // The values come from SystemStats (shared, read only while a glance shows).
 Item {
     id: glance
@@ -59,6 +59,6 @@ Item {
         anchors.fill: parent
         enabled: glance.updates > 0
         cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: Quickshell.execDetached([Theme.scripts + "term.sh", "--hold", "--", "sh", "-c", "sudo dnf upgrade --refresh"])
+        onClicked: Quickshell.execDetached([Theme.scripts + "term.sh", "--hold", "--", "sh", "-c", "if command -v doas >/dev/null && [ -e /etc/doas.conf ]; then doas dnf upgrade --refresh; else sudo dnf upgrade --refresh; fi"])
     }
 }

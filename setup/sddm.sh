@@ -29,6 +29,8 @@ for a in "$@"; do
     esac
 done
 
+# root through doas once setup/doas.sh has set it up, else sudo
+if command -v doas >/dev/null && [[ -e /etc/doas.conf ]]; then AS_ROOT=doas; else AS_ROOT=sudo; fi
 HERE="$(dirname "$(realpath "$0")")"
 SRC="$HERE/sddm"
 REPO="$(dirname "$HERE")"
@@ -38,7 +40,7 @@ DROPIN=/etc/sddm.conf.d/20-horizon.conf
 run() { if (( DRY )); then printf '    [dry-run] %s\n' "$*"; else "$@"; fi; }
 
 if (( UNINSTALL )); then
-    if (( ! DRY )) && [[ $EUID -ne 0 ]]; then exec sudo "$0" "$@"; fi
+    if (( ! DRY )) && [[ $EUID -ne 0 ]]; then exec "$AS_ROOT" "$0" "$@"; fi
     echo "==> Removing the horizon SDDM theme"
     run rm -f "$DROPIN"
     run rm -rf "$THEME_DIR"
@@ -83,7 +85,7 @@ echo "==> Building the theme"
 build "$stage"
 
 echo "==> Installing (sudo)"
-SUDO=sudo; (( EUID == 0 )) && SUDO=
+SUDO=$AS_ROOT; (( EUID == 0 )) && SUDO=
 run $SUDO rm -rf "$THEME_DIR"
 run $SUDO install -d -m 755 "$THEME_DIR/fonts"
 for f in "$stage"/*; do [[ -f $f ]] && run $SUDO install -m 644 "$f" "$THEME_DIR/"; done

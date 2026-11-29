@@ -46,7 +46,9 @@ NMCONF=/etc/NetworkManager/conf.d/90-horizon-wifi-powersave.conf
 ALSA=/etc/alsa/state-daemon.conf
 PPD=(net.hadess.PowerProfiles /net/hadess/PowerProfiles net.hadess.PowerProfiles ActiveProfile)
 
-if (( ! DRY )) && (( EUID != 0 )); then exec sudo -- "$0" "$@"; fi
+# root through doas once setup/doas.sh has set it up, else sudo
+if command -v doas >/dev/null && [[ -e /etc/doas.conf ]]; then AS_ROOT=doas; else AS_ROOT=sudo; fi
+if (( ! DRY )) && (( EUID != 0 )); then exec "$AS_ROOT" "$0" "$@"; fi
 
 run()  { if (( DRY )); then printf '    [dry-run] %s\n' "$*"; else "$@"; fi; }
 ok()   { printf '    ✓ %s\n' "$*"; }

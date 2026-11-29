@@ -54,7 +54,9 @@ GRUB_CUSTOM=$GRUB_DIR/custom.cfg
 PLY_THEME=/usr/share/plymouth/themes/horizon
 MARK="Horizon boot menu"          # first line of our custom.cfg
 
-SUDO=sudo; (( EUID == 0 )) && SUDO=
+# root through doas once setup/doas.sh has set it up, else sudo
+if command -v doas >/dev/null && [[ -e /etc/doas.conf ]]; then AS_ROOT=doas; else AS_ROOT=sudo; fi
+SUDO=$AS_ROOT; (( EUID == 0 )) && SUDO=
 run() { if (( DRY )); then printf '    [dry-run] %s\n' "$*"; else "$@"; fi; }
 
 user_home="$(getent passwd "${SUDO_USER:-$(id -un)}" | cut -d: -f6)"

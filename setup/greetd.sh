@@ -41,7 +41,9 @@ TMPFILES=/etc/tmpfiles.d/horizon-tuigreet.conf
 STATE=/var/lib/horizon-greetd
 MARK="Horizon login: greetd + tuigreet"     # in our config.toml
 
-if (( ! DRY )) && (( EUID != 0 )); then exec sudo -- "$0" "$@"; fi
+# root through doas once setup/doas.sh has set it up, else sudo
+if command -v doas >/dev/null && [[ -e /etc/doas.conf ]]; then AS_ROOT=doas; else AS_ROOT=sudo; fi
+if (( ! DRY )) && (( EUID != 0 )); then exec "$AS_ROOT" "$0" "$@"; fi
 run() { if (( DRY )); then printf '    [dry-run] %s\n' "$*"; else "$@"; fi; }
 
 current_dm() { basename "$(readlink -f /etc/systemd/system/display-manager.service 2>/dev/null || echo none)"; }
