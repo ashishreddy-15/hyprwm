@@ -1,0 +1,13 @@
+# Horizon login: greetd + tuigreet (replaces SDDM, which stayed in memory for
+# the whole session, ~40 MB; greetd stays at ~3 MB and the greeter exits).
+# Installed to /etc/greetd/config.toml by setup/greetd.sh.
+#
+# tuigreet: F2 commands, F3 sessions (Hyprland / Sway), F12 power.
+# It remembers the last user and each user's session (/var/cache/tuigreet).
+
+[terminal]
+vt = 1
+
+[default_session]
+user = "greetd"
+command = "tuigreet --time --time-format '%a %d %b   %H:%M' --greeting 'Horizon' --remember --remember-user-session --asterisks --sessions /usr/share/wayland-sessions --cmd /usr/bin/start-hyprland --width 44 --window-padding 2 --container-padding 2 --theme 'border=darkgray;text=gray;prompt=white;time=gray;action=darkgray;button=cyan;container=black;input=white;greet=cyan' --power-shutdown 'systemctl poweroff' --power-reboot 'systemctl reboot'"

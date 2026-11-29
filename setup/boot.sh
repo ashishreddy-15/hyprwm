@@ -202,7 +202,13 @@ backup() {
     if want plymouth; then
         local img=/boot/initramfs-$(uname -r).img
         if $SUDO test -f "$img.pre-horizon"; then echo "    $img.pre-horizon already kept from an earlier install"
-        else run $SUDO cp -a "$img" "$img.pre-horizon" && echo "    copied $img to $img.pre-horizon"; fi
+        else
+            # copy, then rename: a cut-off copy must never pass for the safety copy
+            run $SUDO cp -a "$img" "$img.pre-horizon.tmp"
+            run $SUDO sync "$img.pre-horizon.tmp"
+            run $SUDO mv "$img.pre-horizon.tmp" "$img.pre-horizon"
+            echo "    safety copy: $img.pre-horizon"
+        fi
     fi
 }
 backup
