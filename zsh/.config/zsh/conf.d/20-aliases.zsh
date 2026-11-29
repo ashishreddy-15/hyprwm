@@ -7,6 +7,17 @@ if (( $+commands[doas] )) && [[ -e /etc/doas.conf ]]; then __root=doas; else __r
 alias din="$__root dnf install"
 alias dup="$__root dnf upgrade"
 alias drm="$__root dnf remove"
+
+# sudo is only the fallback: at the prompt, `sudo …` doesn't run. It reminds
+# you to use doas and puts the doas version on the next prompt (press Enter).
+# When doas really doesn't work: `command sudo …` runs the real sudo.
+if [[ $__root == doas ]]; then
+    sudo() {
+        print -P "%F{3}sudo is the fallback here: use doas.%f %F{8}(real sudo: command sudo …)%f" >&2
+        print -z -- "doas ${(j: :)${(q-)@}}"
+        return 1
+    }
+fi
 unset __root
 alias dse='dnf search'
 alias dinfo='dnf info'                  # about one package
