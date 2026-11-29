@@ -47,7 +47,8 @@ Scope {
         { title: "Workspaces and screens", items: [
             ["Super+1 … 0", "Go to workspace"],
             ["Super+Shift+1 … 0", "Send window to workspace"],
-            ["Super+O", "Workspace overview"],
+            ["Alt+Tab", "Switch window (hold Alt, Tab to step)"],
+            ["Super+O", "Window list (type to filter)"],
             ["3-finger swipe", "Switch workspace"],
             ["Super+Tab", "Focus other monitor"],
             ["Super+Shift+Tab", "Send workspace to other monitor"],

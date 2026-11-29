@@ -8,7 +8,7 @@ import Quickshell.Io
 // Quickshell reloads this on save; `qs log` shows errors.
 //
 // Built: bar (glow island), notifications, OSD, launcher, power menu,
-// overview, ambient screen, lock screen, polkit agent.
+// window list, ambient screen, lock screen, polkit agent.
 // Icons: Papirus-Dark for Quickshell only (GTK/Sway keep their own theme).
 // `qs ipc` targets (launcher, power, notifications, osd, shell) are bound in ~/.config/hypr/modules/binds.lua.
 ShellRoot {
@@ -25,12 +25,12 @@ ShellRoot {
     Osd {}
     Launcher { id: launcher }
     PowerMenu { id: power }
-    Overview { id: overview }
+    WindowList { id: windowList }
     KeyHelp { id: keyHelp }
     SettingsWindow { id: settings }
     BtPrompt {}
     Ambient {}
     Lock { id: lock }
     Polkit {}
-    Shortcuts { launcher: launcher; power: power; notifications: notifications; overview: overview; keyHelp: keyHelp; settings: settings }
+    Shortcuts { launcher: launcher; power: power; notifications: notifications; windowList: windowList; keyHelp: keyHelp; settings: settings }
 }

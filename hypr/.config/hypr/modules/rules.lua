@@ -44,9 +44,9 @@ hl.window_rule({
 
 -- ── Quickshell panels: translucent with blur ──
 -- Namespaces are set in ~/.config/quickshell (horizon-*)
-hl.layer_rule({ name = "qs-blur",       match = { namespace = "^horizon-(bar|launcher|notifications|osd|power|calendar|notifcenter|polkit|keys|quick)$" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "qs-blur",       match = { namespace = "^horizon-(bar|launcher|notifications|osd|power|calendar|notifcenter|polkit|keys|quick|windows)$" }, blur = true, ignore_alpha = 0.2 })
 -- Quickshell animates its own panels (springs); a second compositor fade on
 -- top looks muddy, so Hyprland leaves these layers alone.
-hl.layer_rule({ name = "qs-no-anim",    match = { namespace = "^horizon-(launcher|power|calendar|osd|notifications|overview|notifcenter|ambient|polkit|keys|quick)$" }, no_anim = true })
+hl.layer_rule({ name = "qs-no-anim",    match = { namespace = "^horizon-(launcher|power|calendar|osd|notifications|windows|notifcenter|ambient|polkit|keys|quick)$" }, no_anim = true })
 -- the wallpaper (swaybg, autostart.lua) appears in place, without a fade
 hl.layer_rule({ name = "wallpaper",     match = { namespace = "^wallpaper$" }, no_anim = true })

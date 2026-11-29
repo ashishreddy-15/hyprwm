@@ -24,7 +24,10 @@ hl.bind(key("Return"),            exec(scripts .. "term.sh"))
 hl.bind(key("w"),                 exec("brave-origin"))
 hl.bind(key("e"),                 exec("nautilus -w"))     -- -w: always a new window
 hl.bind(key("b"),                 qs("bar"))               -- show / hide the bar
-hl.bind(key("o"),                 qs("overview"))          -- workspace overview
+hl.bind(key("o"),                 qs("windows"))           -- window list: every window, type to filter
+-- Alt+Tab: the same list; hold Alt and tap Tab to step, release Alt to go
+hl.bind("ALT + Tab",             qs("windows-next"))
+hl.bind("ALT + SHIFT + Tab",     qs("windows-prev"))
 hl.bind(key("slash"),             qs("keys"))              -- keyboard shortcuts (KeyHelp.qml lists them)
 hl.bind(key("q"),                 hl.dsp.window.close())
 hl.bind(key("d"),                 qs("launcher"))
