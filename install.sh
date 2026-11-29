@@ -4,7 +4,7 @@
 #   packages   the sdegler/hyprland COPR (limited to the Hyprland stack)
 #              and everything the configs and scripts call
 #   fonts      Maple Mono and Maple Mono NF, pinned by SHA-256
-#   configs    stow hypr foot kitty quickshell systemd into ~ (files in the way
+#   configs    stow hypr foot kitty quickshell systemd zsh into ~ (files in the way
 #              are moved to ~/.horizon-backup/<time>/ and recorded)
 #   extras     --wacom, --sddm, --boot (asks about the two themes)
 #   verify     power service, fonts, commands, Hyprland config
@@ -46,7 +46,7 @@ unset CDPATH
 
 REPO="$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")"
 readonly REPO
-readonly STOW_PACKAGES=(hypr foot kitty quickshell systemd)
+readonly STOW_PACKAGES=(hypr foot kitty quickshell systemd zsh)
 
 readonly COPR=sdegler/hyprland
 readonly COPR_ID="copr:copr.fedorainfracloud.org:sdegler:hyprland"
@@ -86,6 +86,8 @@ TMP_DIRS=()
 WARNINGS=()
 FAILED=()
 SUDO_PID=""
+# root through doas once setup/doas.sh has set it up, else sudo
+if command -v doas >/dev/null && [[ -e /etc/doas.conf ]]; then AS_ROOT=doas; else AS_ROOT=sudo; fi
 SESSION_OPEN=0
 
 # ═══ output ═════════════════════════════════════════════════════════════════
@@ -131,7 +133,7 @@ on_signal() {
 on_exit() {
     local code=$?
     trap - EXIT ERR
-    if [[ -n $SUDO_PID ]]; then kill "$SUDO_PID" 2>/dev/null || true; fi
+    if [[ $SUDO_PID =~ ^[0-9]+$ ]]; then kill "$SUDO_PID" 2>/dev/null || true; fi
     if (( ${#TMP_DIRS[@]} )); then rm -rf -- "${TMP_DIRS[@]}"; fi
     if (( code != 0 && SESSION_OPEN )); then
         printf '\nProgress is saved. Fix the problem if there is one, then run %s./install.sh%s again to continue.\n' \
@@ -171,8 +173,14 @@ init_state() {
 need_sudo() {
     (( DRY )) && return 0
     [[ -z $SUDO_PID ]] || return 0
-    command -v sudo >/dev/null || die "sudo is needed"
-    note "some steps need sudo"
+    command -v "$AS_ROOT" >/dev/null || die "$AS_ROOT is needed"
+    note "some steps need root ($AS_ROOT)"
+    if [[ $AS_ROOT == doas ]]; then
+        # doas remembers the password for 5 minutes in this terminal (persist)
+        doas true || die "doas authentication failed"
+        SUDO_PID=none
+        return 0
+    fi
     sudo -v || die "sudo authentication failed"
     # keep the ticket fresh during long downloads; ends with this script
     ( while kill -0 "$$" 2>/dev/null; do sudo -n true 2>/dev/null || exit 0; sleep 50; done ) \
@@ -247,6 +255,8 @@ package_list() {
         network-manager-applet blueman wireplumber upower
         xdg-user-dirs glib2 gsettings-desktop-schemas fontconfig procps-ng util-linux
         pciutils python3-gobject
+        # the shell: zsh with its two plugins, fzf, zoxide, fd and bat
+        zsh zsh-autosuggestions zsh-syntax-highlighting fzf zoxide fd-find bat
         # needed by this installer
         curl unzip
     )
@@ -320,11 +330,11 @@ step_packages() {
     note "this enables the third-party COPR \"$COPR\": its packages are not reviewed by Fedora"
     if (( YES )); then yes=(-y); fi
     need_sudo
-    run sudo dnf "${yes[@]}" copr enable "$COPR"
+    run "$AS_ROOT" dnf "${yes[@]}" copr enable "$COPR"
     # set the filter before anything is installed from the COPR
-    run sudo dnf config-manager setopt "$COPR_ID.includepkgs=$COPR_ONLY"
+    run "$AS_ROOT" dnf config-manager setopt "$COPR_ID.includepkgs=$COPR_ONLY"
     mapfile -t pkgs < <(package_list)
-    if ! run sudo dnf "${yes[@]}" install "${pkgs[@]}"; then
+    if ! run "$AS_ROOT" dnf "${yes[@]}" install "${pkgs[@]}"; then
         die "dnf didn't finish. If it was cut off mid-install, check with 'sudo dnf check' before retrying."
     fi
     (( DRY )) && return 0
@@ -432,13 +442,13 @@ RULES
         return
     else
         need_sudo
-        run sudo install -m 644 -o root -g root -- "$tmp/rule" "$WACOM_RULE"
+        run "$AS_ROOT" install -m 644 -o root -g root -- "$tmp/rule" "$WACOM_RULE"
         mark_done wacom-rule created      # so --uninstall only removes our own
     fi
     # repeated every time: a cut-off run may have stopped before the reload
     need_sudo
-    run sudo udevadm control --reload
-    run sudo udevadm trigger --subsystem-match=input --subsystem-match=misc
+    run "$AS_ROOT" udevadm control --reload
+    run "$AS_ROOT" udevadm trigger --subsystem-match=input --subsystem-match=misc
 }
 
 step_sddm() {
@@ -481,14 +491,14 @@ step_greetd() {
     # setup/greetd.sh checks what is in place itself; the switch applies at the next boot
     if (( DRY )); then "$REPO/setup/greetd.sh" --dry-run; return; fi
     need_sudo
-    sudo "$REPO/setup/greetd.sh" || FAILED+=("login with greetd (setup/greetd.sh)")
+    "$AS_ROOT" "$REPO/setup/greetd.sh" || FAILED+=("login with greetd (setup/greetd.sh)")
 }
 
 step_lean() {
     # setup/lean.sh checks each change itself, so running it again is safe
     if (( DRY )); then "$REPO/setup/lean.sh" --dry-run; return; fi
     need_sudo
-    sudo "$REPO/setup/lean.sh" || FAILED+=("lower resource use (setup/lean.sh)")
+    "$AS_ROOT" "$REPO/setup/lean.sh" || FAILED+=("lower resource use (setup/lean.sh)")
 }
 
 step_verify() {
@@ -501,7 +511,7 @@ step_verify() {
     done
     if (( ${#off[@]} )); then
         need_sudo
-        run sudo systemctl enable --now "${off[@]}" \
+        run "$AS_ROOT" systemctl enable --now "${off[@]}" \
             || warn "couldn't enable ${off[*]}; the power profile switch won't work"
     fi
     (( DRY )) && return 0
@@ -511,7 +521,7 @@ step_verify() {
     for f in "Maple Mono NF" "Maple Mono"; do
         grep -qxF "$f" <<<"$families" || warn "font \"$f\" not found"
     done
-    for c in Hyprland hyprctl hypridle hyprlock hyprsunset qs foot footclient stow swaybg jq grim slurp wl-copy \
+    for c in Hyprland hyprctl hypridle hyprlock hyprsunset qs foot footclient zsh stow swaybg jq grim slurp wl-copy \
              cliphist wtype wf-recorder brightnessctl ddcutil playerctl qalc notify-send \
              nm-applet blueman-applet wpctl nautilus; do
         command -v "$c" >/dev/null || missing+=("$c")
@@ -554,8 +564,8 @@ uninstall() {
 
     if is_done wacom-rule created && [[ -e $WACOM_RULE ]]; then
         need_sudo
-        run sudo rm -f -- "$WACOM_RULE"
-        run sudo udevadm control --reload
+        run "$AS_ROOT" rm -f -- "$WACOM_RULE"
+        run "$AS_ROOT" udevadm control --reload
     fi
     if (( ! DRY )); then rm -rf -- "$SESSION" "$DONE_DIR"; fi
     ok "configs removed"
@@ -610,7 +620,7 @@ resume_session() {
 choose_themes() {
     (( ASK_THEMES && ! SDDM && ! BOOT && ! YES && ! DRY )) || return 0
     [[ -t 0 ]] || return 0
-    echo "Optional themes (both use sudo):"
+    echo "Optional themes (both need root):"
     if confirm "Install the login screen theme (SDDM)?"; then SDDM=1; fi
     if confirm "Install the boot themes (GRUB menu and splash; rebuilds the initramfs)?"; then BOOT=1; fi
 }
@@ -695,6 +705,7 @@ main() {
 ${C_G}Done.${C_0} Log: $LOG
 Next: log out and pick "Hyprland" on the login screen.
 Super+Return opens a terminal, Super+D the launcher.
+zsh is set up; make it your shell with:  chsh -s /usr/bin/zsh
 
 Set for the original machine; change them if yours differs:
     monitors     ~/.config/hypr/modules/monitors.lua  (eDP-1 + a Samsung 27")

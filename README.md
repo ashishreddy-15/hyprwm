@@ -77,10 +77,17 @@ Popups top right, newest first, with a shrinking horizon line for time left
 the notification center: everything not yet dismissed, grouped by app, with
 per-item and per-app dismiss, clear all, and a do-not-disturb switch.
 
-**Workspace overview** (`Super+O`). The focused screen's workspaces as small
-live screens along the photo's horizon band, over a dimmed, blurred copy of
-the wallpaper. Click or Enter to go there, click a window to focus it, drag a
-window onto another card to move it; the last card opens a new workspace.
+**Window list** (`Super+O`). Every open window, grouped by workspace, with
+its app's icon and name and the window title; the dot marks the one with focus.
+Type to filter (app, title or workspace), arrows and Enter to go there, Delete
+or a middle click to close a window. It opens on the window you used before,
+so `Super+O` then Enter switches back and forth. No live previews: it reads
+Hyprland's window list when it opens.
+
+**Alt+Tab** opens the same list: hold Alt and tap Tab to step down (Shift+Tab
+up; both wrap), let go of Alt to switch. A quick Alt+Tab switches to the
+window you used before. If you let go of Alt before the list appears, it
+stays open with your choice: press Enter or tap Alt.
 
 **Ambient screen.** After two minutes without input, every screen fades to the
 wallpaper with the clock large in the sky, as on the lock screen. Any key or
@@ -129,7 +136,7 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 - New windows fade in fast, so the bright horizon band doesn't flash through.
 - Panels are mapped only while open or fading out, and fade in ahead of
   their rise. Keeping them mapped while closed opened them a frame sooner but
-  held ~250 MB of graphics memory (the overview and the ambient screen are
+  held ~250 MB of graphics memory (the old overview and the ambient screen were
   full-screen), so memory won.
 - Keys reach Quickshell through Hyprland's global shortcuts
   (`Shortcuts.qml`), not by starting `qs ipc` per key press.
@@ -143,7 +150,7 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 | `Super+W` · `Super+E` | Brave Origin · Nautilus (new window) |
 | `Super+B` | show / hide the bar |
 | `Super+Shift+F` | focus mode: do not disturb, bar hidden, windows without focus dimmed; again to restore exactly what was on before |
-| `Super+O` | workspace overview: live previews; arrows / 1…0 / click to go, drag a window onto another workspace |
+| `Alt+Tab` · `Super+O` | switch window (hold Alt, Tab to step, release) · window list (type to filter, Enter to go, Delete to close) |
 | `Super+D` · `Super+C` · `Super+.` · `Super+V` | launcher: apps · calculator · emoji · clipboard |
 | `Super+X` · `Super+Shift+E` | power menu · log out |
 | `Super+Ctrl+R` · `Super+Shift+R` | restart Quickshell (also in the power menu) · reload the Hyprland config |
@@ -204,10 +211,11 @@ The sections below describe the same steps by hand.
 | `quickshell` | `~/.config/quickshell`  | bar, notifications, OSD, launcher, power menu, quick settings, settings, calendar, tray menus, lock screen, polkit prompt |
 | `systemd`    | `~/.config/systemd/user` | `hyprland-session.target` (needed for xdg-desktop-portal), drop-ins keeping kanshi and the accessibility bus (at-spi) out of Hyprland, and the on-demand Bluetooth pairing agent |
 | `foot`       | `~/.config/foot`        | the terminal, in server mode: `foot-server.socket` starts one server on the first window, and every window is a `footclient` (a few MB each; a kitty window cost ~115 MB) |
+| `zsh`        | `~/.zshenv`, `~/.config/zsh` | the shell: plain zsh, no framework (a terminal starts in a few ms): a prompt with the git branch, time taken and exit code that starts no programs, history shared between terminals, fzf (Ctrl+R, Ctrl+T, Alt+C), zoxide (`z`), autosuggestions and syntax highlighting from Fedora, your aliases. It also sets foot's window title to the folder or the running command. `chsh -s /usr/bin/zsh` makes it your shell |
 | `kitty`      | `~/.config/kitty`       | kitty's config, same font and colours, kept for switching back (install kitty, and launch it instead of `scripts/term.sh` in `modules/binds.lua`) |
 
 ```sh
-cd ~/hyprwm && stow hypr foot kitty quickshell systemd
+cd ~/hyprwm && stow hypr foot kitty quickshell systemd zsh
 systemctl --user enable foot-server.socket
 ```
 
@@ -239,6 +247,21 @@ power-profiles-daemon after `setup/lean.sh`).
 
 `quickshell/.config/quickshell/data/emoji.tsv` was generated once from
 rofimoji's emoji CSVs (Unicode CLDR names), so the launcher doesn't need rofimoji.
+
+## doas, with sudo as the fallback
+
+`setup/doas.sh` sets up **doas** (OpenDoas): a small program with a one-line
+config (`setup/doas/doas.conf`: wheel members, your own password, remembered
+for 5 minutes in a terminal). Once `/etc/doas.conf` exists, the repo's scripts,
+the bar's upgrade button and the zsh aliases (`din`, `dup`, `drm`) use doas.
+sudo stays installed and is used when doas isn't set up, so it's there if
+doas ever stops working.
+
+```sh
+setup/doas.sh            # install doas and its config (uses sudo this once)
+setup/doas.sh --check    # doas true: does it work for you?
+setup/doas.sh --undo     # the package's own doas.conf back
+```
 
 ## Login (greetd)
 
