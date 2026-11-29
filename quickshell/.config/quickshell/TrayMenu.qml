@@ -4,7 +4,7 @@ import Quickshell.Widgets
 
 // Horizon-styled menu for tray items (nm-applet, blueman-applet, ...).
 // Replaces item.display(), which draws the menu with Qt's default widget
-// style and ignores this palette. Opens upward from the tray icon; clicking
+// style and ignores this palette. Opens downward from the tray icon; clicking
 // outside closes it (popup grab). Submenus expand inline under their entry.
 PopupWindow {
     id: popup
@@ -19,7 +19,7 @@ PopupWindow {
         anchor.window = window;
         const p = item.mapToItem(null, 0, 0);
         anchor.rect.x = p.x + item.width / 2;
-        anchor.rect.y = p.y - 6;
+        anchor.rect.y = p.y + item.height + 6;
         anchor.rect.width = 1;
         anchor.rect.height = 1;
         visible = true;
@@ -29,8 +29,8 @@ PopupWindow {
     property var expanded: ({})        // entry → bool, for inline submenus
     property real maxLabel: 0          // widest label seen, sizes the menu
 
-    anchor.edges: Edges.Top
-    anchor.gravity: Edges.Top
+    anchor.edges: Edges.Bottom
+    anchor.gravity: Edges.Bottom
     anchor.adjustment: PopupAdjustment.SlideX | PopupAdjustment.FlipY
     grabFocus: true
     color: "transparent"

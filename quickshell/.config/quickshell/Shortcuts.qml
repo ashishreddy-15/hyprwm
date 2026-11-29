@@ -12,6 +12,8 @@ Scope {
     required property var power
     required property var notifications
     required property var overview
+    required property var keyHelp
+    required property var settings
 
     GlobalShortcut { name: "launcher";      description: "Launcher: apps";             onPressed: root.launcher.toggle() }
     GlobalShortcut { name: "clipboard";     description: "Launcher: clipboard history"; onPressed: root.launcher.toggleMode("clipboard") }
@@ -20,6 +22,10 @@ Scope {
     GlobalShortcut { name: "power";         description: "Power menu";                 onPressed: root.power.toggle() }
     GlobalShortcut { name: "notif-history"; description: "Notification center"; onPressed: root.notifications.toggleCenter() }
     GlobalShortcut { name: "notif-clear";   description: "Dismiss all notifications";  onPressed: root.notifications.clearAll() }
+    GlobalShortcut { name: "settings";      description: "Settings";                   onPressed: root.settings.toggle() }
+    GlobalShortcut { name: "appearance";    description: "Settings: appearance";       onPressed: root.settings.show("appearance") }
+    GlobalShortcut { name: "quick";         description: "Quick settings";             onPressed: Status.quickRequested(Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : "") }
+    GlobalShortcut { name: "keys";          description: "Keyboard shortcuts";         onPressed: root.keyHelp.toggle() }
     GlobalShortcut { name: "overview";      description: "Workspace overview";        onPressed: root.overview.toggle() }
     GlobalShortcut { name: "bar";           description: "Show / hide the bar";       onPressed: Status.barShown = !Status.barShown }
     GlobalShortcut { name: "focus";         description: "Focus mode";                 onPressed: Status.toggleFocus() }

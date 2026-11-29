@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 
-// Month calendar that rises out of the bar when the clock is clicked.
+// Month calendar that drops out of the bar when the clock is clicked.
 // Today: bright, with the horizon line under it. Other months' days: dim.
 // ‹ › or scrolling changes the month; clicking the month name returns to today.
 // Escape or clicking outside closes it.
@@ -22,7 +22,7 @@ PanelWindow {
     function resetView() { const d = new Date(); view = new Date(d.getFullYear(), d.getMonth(), 1) }
     function shift(months) { view = new Date(view.getFullYear(), view.getMonth() + months, 1) }
 
-    onOpenChanged: if (open) { resetView(); rise.from(20); Qt.callLater(() => keys.forceActiveFocus()) }
+    onOpenChanged: if (open) { resetView(); rise.from(-20); Qt.callLater(() => keys.forceActiveFocus()) }
 
     // 6 weeks of dates, starting on the locale's first weekday
     readonly property var days: {
@@ -40,17 +40,17 @@ PanelWindow {
     }
 
     screen: bar.screen
-    // Always mapped (invisible and click-through while closed), so opening
-    // starts on the next frame instead of waiting for a new surface.
-    visible: true
+    // Mapped only while open or fading out: a mapped surface keeps its buffers
+    // in graphics memory even when invisible. (A frame slower to open.)
+    visible: open || panel.opacity > 0
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "horizon-calendar"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
     exclusionMode: ExclusionMode.Ignore
-    anchors.bottom: true
-    // 20 px of transparent room under the panel to rise through (the window
+    anchors.top: true
+    // 20 px of transparent room above the panel to drop through (the window
     // clips anything drawn outside it); clicks there pass through to the bar
-    margins.bottom: bar.islandHeight + 4 - 10   // panel rests 10 px above the bar island
+    margins.top: bar.islandHeight + 4 - 10   // panel rests 10 px below the bar island
     implicitWidth: cell * 7 + 32
     implicitHeight: panel.implicitHeight + 20
     mask: Region { item: open ? panel : null }
@@ -74,6 +74,7 @@ PanelWindow {
 
     Rectangle {
         id: panel
+        y: 20
         width: parent.width
         implicitHeight: body.implicitHeight + 28
         radius: 10
@@ -81,12 +82,12 @@ PanelWindow {
         border.color: Theme.border
         border.width: 1
 
-        // rises out of the bar on a spring, fading in over the first part of the way
+        // drops out of the bar on a spring, fading in over the first part of the way
         Spring { id: rise; preset: Theme.springs.rise; to: 0 }
         transform: Translate { y: rise.value }
         // opacity leads the motion: fully visible by half-way, so the first
         // frames (when a spring from rest has barely moved) aren't blank
-        opacity: open ? Math.min(1, 2 * (1 - rise.value / 20)) : (warmedUp ? 0 : 0.01)
+        opacity: open ? Math.min(1, 2 * (1 + rise.value / 20)) : (warmedUp ? 0 : 0.01)
         // Drawn once at 1% (invisible) right after startup, so glyphs, icons and
         // effects are ready; a first open paid ~70 ms for that in the recording.
         property bool warmedUp: false

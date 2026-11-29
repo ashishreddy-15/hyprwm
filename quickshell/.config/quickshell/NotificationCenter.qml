@@ -52,8 +52,9 @@ PanelWindow {
         for (const s of Quickshell.screens) if (s.name === name) return s;
         return Quickshell.screens[0];
     }
-    // Always mapped (invisible and click-through while closed), like the other panels
-    visible: true
+    // Mapped only while open or fading out: a mapped surface keeps its buffers
+    // in graphics memory even when invisible. (A frame slower to open.)
+    visible: nc.open || panel.opacity > 0
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "horizon-notifcenter"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None

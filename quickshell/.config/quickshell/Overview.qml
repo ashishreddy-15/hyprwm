@@ -86,8 +86,10 @@ Scope {
         readonly property bool laptop: screen && screen.name.startsWith("eDP")
         readonly property int fontSize: laptop ? 14 : 12
 
-        // Always mapped (invisible and click-through while closed), like the other panels
-        visible: true
+        // Mapped only while open or fading out: a full-screen surface kept
+        // mapped costs ~50 MB of graphics memory. Opening creates it again
+        // (a frame or two slower than keeping it, and worth the memory).
+        visible: root.open || content.opacity > 0
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "horizon-overview"
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

@@ -9,17 +9,21 @@
 -- Test run inside another session (a window in Sway):
 --   HORIZON_NESTED=1 Hyprland
 -- starts only Quickshell. Everything else here acts on the whole login
--- session (D-Bus env, polkit, idle → loginctl lock-session, tray applets)
+-- session (D-Bus env, polkit, idle → loginctl lock-session)
 -- and would interfere with the session it runs in.
 
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts/"
 local nested  = os.getenv("HORIZON_NESTED") == "1"
 
 hl.on("hyprland.start", function()
-    -- wallpaper, bar, launcher, notifications, OSDs. Restarted after a crash
-    -- (e.g. Quickshell segfaulted once in QWindow::setScreen during a config
-    -- reload); a clean exit (status 0) ends the loop.
-    hl.exec_cmd("sh -c 'until qs; do sleep 1; done'")
+    -- Wallpaper: swaybg draws it once into a plain buffer per screen (~30 MB).
+    -- Quickshell drew it as GPU surfaces before, which held ~185 MB (measured).
+    -- "*" covers screens plugged in later too.
+    hl.exec_cmd("swaybg -o '*' -i " .. os.getenv("HOME") .. "/.config/hypr/wallpaper.jpg -m fill -c '#13160f'")
+
+    -- bar, launcher, notifications, OSDs: kept running for this session only,
+    -- and restarted after a crash (scripts/qs-loop.sh)
+    hl.exec_cmd(scripts .. "qs-loop.sh")
     if nested then return end
 
     -- Share the session env with D-Bus/systemd, then start hyprland-session.target.
@@ -46,10 +50,6 @@ hl.on("hyprland.start", function()
 
     -- Low-battery warnings (15% and 5%)
     hl.exec_cmd(scripts .. "battery-notify.sh")
-
-    -- Tray applets (shown in the bar's tray drawer)
-    hl.exec_cmd("nm-applet --indicator")
-    hl.exec_cmd("blueman-applet")
 end)
 
 -- Stop the session target on exit, so the next login (Sway or Hyprland) starts clean

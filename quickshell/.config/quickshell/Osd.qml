@@ -5,7 +5,7 @@ import Quickshell.Io
 import Quickshell.Services.Pipewire
 import Quickshell.Wayland
 
-// On-screen display above the bar, on the focused screen, for ~1.2 s:
+// On-screen display below the bar, on the focused screen, for ~1.2 s:
 //   VOL ━━━━━━──── 62   when the default output's volume or mute changes
 //   BRT ━━━━━━──── 40   qs ipc call osd brightness <value> <label>  (brightness.sh)
 //   short messages      Status.message(...) e.g. do not disturb on/off
@@ -63,9 +63,9 @@ Scope {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "horizon-osd"
         exclusionMode: ExclusionMode.Ignore
-        anchors.bottom: true
-        // just above the bar island, with 10 px of room below the box to rise through
-        margins.bottom: (laptop ? 32 : 28) + 4 + 2
+        anchors.top: true
+        // just below the bar island, with 10 px of room above the box to drop through
+        margins.top: (laptop ? 32 : 28) + 4 + 2
         implicitWidth: Math.round(fontSize * 24)
         implicitHeight: Math.round(fontSize * 3) + 10
         mask: Region {}   // display only: clicks go through
@@ -73,6 +73,7 @@ Scope {
 
         Rectangle {
             id: box
+            y: 10
             width: parent.width
             height: parent.height - 10
             radius: 8
@@ -82,7 +83,7 @@ Scope {
             opacity: root.shown ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: Theme.normal; easing.type: Easing.OutQuint } }
 
-            Spring { id: lift; preset: Theme.springs.rise; to: root.shown ? 0 : 10 }
+            Spring { id: lift; preset: Theme.springs.rise; to: root.shown ? 0 : -10 }
             transform: Translate { y: lift.value }
 
             // message

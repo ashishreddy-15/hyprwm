@@ -30,6 +30,9 @@ hl.window_rule({ name = "portal-size", match = { class = "^xdg-desktop-portal-gt
 hl.window_rule({ name = "float-dialog-title", match = { title = "^(Open File|Save File|Save As|Open Folder|File Upload).*$" }, float = true, center = true })
 hl.window_rule({ name = "pip", match = { title = "^Picture.in.[Pp]icture$" }, float = true, pin = true, keep_aspect_ratio = true })
 
+-- Settings window (Super+I, SettingsWindow.qml)
+hl.window_rule({ name = "horizon-settings", match = { title = "^Horizon Settings$" }, float = true, size = "900 640", center = true })
+
 -- Drop-down terminal (Super+Shift+Return): floats centred on its own special workspace
 hl.window_rule({
     name  = "dropdown",
@@ -41,8 +44,9 @@ hl.window_rule({
 
 -- ── Quickshell panels: translucent with blur ──
 -- Namespaces are set in ~/.config/quickshell (horizon-*)
-hl.layer_rule({ name = "qs-blur",       match = { namespace = "^horizon-(bar|launcher|notifications|osd|power|calendar|powerpanel|notifcenter|polkit)$" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ name = "qs-blur",       match = { namespace = "^horizon-(bar|launcher|notifications|osd|power|calendar|notifcenter|polkit|keys|quick)$" }, blur = true, ignore_alpha = 0.2 })
 -- Quickshell animates its own panels (springs); a second compositor fade on
 -- top looks muddy, so Hyprland leaves these layers alone.
-hl.layer_rule({ name = "qs-no-anim",    match = { namespace = "^horizon-(launcher|power|calendar|osd|notifications|powerpanel|overview|notifcenter|ambient|polkit)$" }, no_anim = true })
-hl.layer_rule({ name = "qs-wallpaper",  match = { namespace = "^horizon-wallpaper$" }, no_anim = true })
+hl.layer_rule({ name = "qs-no-anim",    match = { namespace = "^horizon-(launcher|power|calendar|osd|notifications|overview|notifcenter|ambient|polkit|keys|quick)$" }, no_anim = true })
+-- the wallpaper (swaybg, autostart.lua) appears in place, without a fade
+hl.layer_rule({ name = "wallpaper",     match = { namespace = "^wallpaper$" }, no_anim = true })

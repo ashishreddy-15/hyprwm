@@ -7,7 +7,7 @@ import Quickshell.Io
 // Horizon shell for the Hyprland session (started by autostart.lua).
 // Quickshell reloads this on save; `qs log` shows errors.
 //
-// Built: wallpaper, bar (glow island), notifications, OSD, launcher, power menu,
+// Built: bar (glow island), notifications, OSD, launcher, power menu,
 // overview, ambient screen, lock screen, polkit agent.
 // Icons: Papirus-Dark for Quickshell only (GTK/Sway keep their own theme).
 // `qs ipc` targets (launcher, power, notifications, osd, shell) are bound in ~/.config/hypr/modules/binds.lua.
@@ -20,15 +20,17 @@ ShellRoot {
         function reload(): void { if (!lock.locked) Quickshell.reload(true) }
     }
 
-    Wallpaper {}
     Bar {}
     Notifications { id: notifications }
     Osd {}
     Launcher { id: launcher }
     PowerMenu { id: power }
     Overview { id: overview }
+    KeyHelp { id: keyHelp }
+    SettingsWindow { id: settings }
+    BtPrompt {}
     Ambient {}
     Lock { id: lock }
     Polkit {}
-    Shortcuts { launcher: launcher; power: power; notifications: notifications; overview: overview }
+    Shortcuts { launcher: launcher; power: power; notifications: notifications; overview: overview; keyHelp: keyHelp; settings: settings }
 }

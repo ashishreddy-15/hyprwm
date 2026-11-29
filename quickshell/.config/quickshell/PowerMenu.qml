@@ -4,7 +4,7 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Power menu (Super+X), rising out of the bar like the launcher.
+// Power menu (Super+X), dropping out of the bar like the launcher.
 // Lock, Suspend and Restart shell (Quickshell, e.g. a meter stuck) run
 // straight away: nothing is lost. Log out, Reboot and
 // Shut down close every app, so the first Enter only arms them (the row turns
@@ -29,7 +29,7 @@ Scope {
         { key: "p", label: "Shut down", confirm: true,  run: () => Quickshell.execDetached(["systemctl", "poweroff"]) },
     ]
 
-    function show() { selected = 0; armed = -1; open = true; rise.from(20); Qt.callLater(() => keys.forceActiveFocus()) }
+    function show() { selected = 0; armed = -1; open = true; rise.from(-20); Qt.callLater(() => keys.forceActiveFocus()) }
     function hide() { open = false; armed = -1 }
     function toggle() { if (open) hide(); else show() }
 
@@ -40,6 +40,11 @@ Scope {
         if (a.confirm && armed !== i) { armed = i; return; }
         hide();
         a.run();
+    }
+
+    Connections {
+        target: Status
+        function onPowerRequested() { root.show() }
     }
 
     IpcHandler {
@@ -59,17 +64,17 @@ Scope {
         readonly property int fontSize: laptop ? 14 : 12
         readonly property int rowHeight: Math.round(fontSize * 2.6)
 
-        // Always mapped (invisible and click-through while closed), so opening
-        // starts on the next frame instead of waiting for a new surface.
-        visible: true
+        // Mapped only while open or fading out: a mapped surface keeps its buffers
+        // in graphics memory even when invisible. (A frame slower to open.)
+        visible: root.open || panel.opacity > 0
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "horizon-power"
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
-        anchors.bottom: true
-        // 20 px of transparent room under the panel to rise through (the window
+        anchors.top: true
+        // 20 px of transparent room above the panel to drop through (the window
         // clips anything drawn outside it); clicks there pass through to the bar
-        margins.bottom: (laptop ? 32 : 28) + 4 - 10   // panel rests 10 px above the bar island
+        margins.top: (laptop ? 32 : 28) + 4 - 10   // panel rests 10 px below the bar island
         implicitWidth: Math.round(fontSize * 24)
         implicitHeight: panel.implicitHeight + 20
         mask: Region { item: root.open ? panel : null }
@@ -92,6 +97,7 @@ Scope {
 
         Rectangle {
             id: panel
+            y: 20
             width: parent.width
             implicitHeight: col.implicitHeight + 16
             radius: 10
@@ -99,12 +105,12 @@ Scope {
             border.color: Theme.border
             border.width: 1
 
-            // rises out of the bar on a spring, fading in over the first part of the way
+            // drops out of the bar on a spring, fading in over the first part of the way
             Spring { id: rise; preset: Theme.springs.rise; to: 0 }
             transform: Translate { y: rise.value }
             // opacity leads the motion: fully visible by half-way, so the first
             // frames (when a spring from rest has barely moved) aren't blank
-            opacity: root.open ? Math.min(1, 2 * (1 - rise.value / 20)) : (warmedUp ? 0 : 0.01)
+            opacity: root.open ? Math.min(1, 2 * (1 + rise.value / 20)) : (warmedUp ? 0 : 0.01)
             // Drawn once at 1% (invisible) right after startup, so glyphs, icons and
             // effects are ready; a first open paid ~70 ms for that in the recording.
             property bool warmedUp: false

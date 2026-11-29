@@ -1,7 +1,7 @@
 -- Environment for apps started from this session.
 
 -- Cursor: the same theme and size as GTK apps (gsettings, set by the
--- appearance menu), so the pointer matches in Hyprland, GTK and XWayland.
+-- Settings window), so the pointer matches in Hyprland, GTK and XWayland.
 local function gsetting(key, fallback)
     local ok, value = pcall(function()
         local p = io.popen("gsettings get org.gnome.desktop.interface " .. key .. " 2>/dev/null")

@@ -38,6 +38,9 @@ Scope {
             id: win
             required property ShellScreen modelData
             screen: modelData
+            // mapped only while shown or fading out: two full-screen surfaces
+            // kept mapped cost ~100 MB of graphics memory for nothing
+            visible: root.shown || full.opacity > 0
 
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "horizon-ambient"

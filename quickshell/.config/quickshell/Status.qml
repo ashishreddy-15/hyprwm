@@ -20,6 +20,12 @@ Singleton {
     signal level(string label, int value, bool muted)
     signal message(string text)
 
+    // requests between panels (Quick settings asks for Settings or the power
+    // menu; Super+A asks the bar on the focused screen for Quick settings)
+    signal settingsRequested(string section)
+    signal powerRequested()
+    signal quickRequested(string screen)
+
     function toggleKeepAwake() {
         Quickshell.execDetached([Theme.scripts + "keep-awake.sh", "toggle"]);
         repoll.restart();
@@ -29,22 +35,23 @@ Singleton {
     // Remembers what was on before and restores exactly that on exit.
     property bool _prevDnd: false
     property bool _prevBar: true
-    function toggleFocus() {
+    // quiet: no OSD message (Quick settings shows the change on its tile)
+    function toggleFocus(quiet) {
         if (!focusMode) {
             _prevDnd = dnd; _prevBar = barShown;
             dnd = true; barShown = false; focusMode = true;
             Quickshell.execDetached(["hyprctl", "eval", "hl.config({ decoration = { dim_inactive = true, dim_strength = 0.3 } })"]);
-            message("FOCUS  ON");
+            if (!quiet) message("FOCUS  ON");
         } else {
             dnd = _prevDnd; barShown = _prevBar; focusMode = false;
             Quickshell.execDetached(["hyprctl", "eval", "hl.config({ decoration = { dim_inactive = false } })"]);
-            message("FOCUS  OFF");
+            if (!quiet) message("FOCUS  OFF");
         }
     }
 
-    function toggleDnd() {
+    function toggleDnd(quiet) {
         dnd = !dnd;
-        message(dnd ? "DO NOT DISTURB  ON" : "DO NOT DISTURB  OFF");
+        if (!quiet) message(dnd ? "DO NOT DISTURB  ON" : "DO NOT DISTURB  OFF");
     }
 
     function refresh() { if (!poll.running) poll.running = true }

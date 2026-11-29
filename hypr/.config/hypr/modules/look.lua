@@ -112,6 +112,13 @@ hl.config({
         sync_gsettings_theme = true,
     },
 
+    -- No colour-management pipeline: both screens are plain 8-bit sRGB, and
+    -- its extra framebuffers cost ~50 MB of graphics memory (measured).
+    -- Turn it back on for an HDR or wide-gamut monitor.
+    render = {
+        cm_enabled = false,
+    },
+
     animations = { enabled = true },
 })
 

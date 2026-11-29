@@ -12,7 +12,7 @@
 -- shortcuts (no process per key press; see quickshell/Shortcuts.qml).
 
 local mod     = "SUPER"
-local term    = "kitty"
+-- foot in server mode (foot.ini), through scripts/term.sh
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts/"
 local exec    = hl.dsp.exec_cmd
 
@@ -20,11 +20,12 @@ local function key(k) return mod .. " + " .. k end
 local function qs(name) return hl.dsp.global("quickshell:" .. name) end
 
 -- ── Basics ──
-hl.bind(key("Return"),            exec(term))
+hl.bind(key("Return"),            exec(scripts .. "term.sh"))
 hl.bind(key("w"),                 exec("brave-origin"))
 hl.bind(key("e"),                 exec("nautilus -w"))     -- -w: always a new window
 hl.bind(key("b"),                 qs("bar"))               -- show / hide the bar
 hl.bind(key("o"),                 qs("overview"))          -- workspace overview
+hl.bind(key("slash"),             qs("keys"))              -- keyboard shortcuts (KeyHelp.qml lists them)
 hl.bind(key("q"),                 hl.dsp.window.close())
 hl.bind(key("d"),                 qs("launcher"))
 hl.bind(key("x"),                 qs("power"))
@@ -37,7 +38,7 @@ hl.bind(key("CTRL + r"),          exec(scripts .. "qs-restart.sh")) -- restart Q
 hl.bind(key("SHIFT + Escape"),    exec("loginctl lock-session"))
 hl.bind(key("SHIFT + e"),         hl.dsp.exit()) -- log out (the power menu, Super+X, asks first)
 
--- Drop-down terminal: kitty on the special workspace "dropdown"
+-- Drop-down terminal: foot on the special workspace "dropdown"
 -- (size and position come from the rule in rules.lua)
 hl.bind(key("SHIFT + Return"), function()
     for _, w in ipairs(hl.get_windows() or {}) do
@@ -46,7 +47,7 @@ hl.bind(key("SHIFT + Return"), function()
             return
         end
     end
-    hl.dispatch(exec("kitty --class dropdown"))
+    hl.dispatch(exec(scripts .. "term.sh -a dropdown"))
 end)
 
 -- Move/resize windows with Super + left/right mouse button
@@ -138,4 +139,6 @@ hl.bind(key("grave"),           qs("notif-history"))
 hl.bind(key("SHIFT + grave"),   qs("notif-clear"))
 hl.bind(key("SHIFT + n"),       qs("dnd"))
 hl.bind(key("SHIFT + f"),       qs("focus"))              -- focus mode: dnd + no bar + dim inactive windows
-hl.bind(key("SHIFT + a"),       exec(scripts .. "appearance.sh")) -- GTK theme, dark/light, icons, cursor, font
+hl.bind(key("a"),               qs("quick"))              -- Quick settings: toggles, power mode, sliders
+hl.bind(key("i"),               qs("settings"))           -- Settings window: appearance, about
+hl.bind(key("SHIFT + a"),       qs("appearance"))         -- Settings, on Appearance: GTK theme, dark/light, icons, cursor, font
