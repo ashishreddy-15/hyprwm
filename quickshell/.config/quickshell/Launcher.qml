@@ -6,9 +6,9 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 
-// Launcher: drops out of the bar on the focused screen.
+// Launcher: upper-centre on the focused screen.
 //
-//   Super+D       apps       type to filter; "=" → calculator, ":" → emoji
+//   Super+Space / Super+D  apps       type to filter; "=" → calculator, ":" → emoji
 //   Super+C       calculator (qalc): Enter copies the result
 //   Super+.       emoji: Enter copies it and types it into the focused window
 //   Super+V       clipboard history (cliphist): Enter copies, Shift+Delete removes
@@ -45,7 +45,7 @@ Scope {
         input.text = "";
         open = true;
         if (m === "clipboard") clipList.running = true;
-        rise.from(-20);
+        rise.from(-14);
         Qt.callLater(() => input.forceActiveFocus());
     }
     function hide() { open = false; answer("") }
@@ -263,11 +263,11 @@ Scope {
         WlrLayershell.keyboardFocus: root.open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         exclusionMode: ExclusionMode.Ignore
         anchors.top: true
-        // 20 px of transparent room above the panel to drop through (the window
-        // clips anything drawn outside it); clicks there pass through to the bar
-        margins.top: (laptop ? 32 : 28) + 4 - 10   // panel rests 10 px below the bar island
+        // 14 px of transparent room above the panel for the spring-in (the window
+        // clips anything drawn outside it)
+        margins.top: Math.round((screen ? screen.height : 1080) * 0.22) - 14
         implicitWidth: Math.round(fontSize * 42)
-        implicitHeight: panel.implicitHeight + 20
+        implicitHeight: panel.implicitHeight + 14
         mask: Region { item: root.open ? panel : null }
         color: "transparent"
 
@@ -288,7 +288,7 @@ Scope {
 
         Rectangle {
             id: panel
-            y: 20
+            y: 14
             width: parent.width
             implicitHeight: body.implicitHeight + 16
             radius: 10
@@ -296,12 +296,12 @@ Scope {
             border.color: Theme.border
             border.width: 1
 
-            // drops out of the bar on a spring, fading in over the first part of the way
+            // settles into place on a spring, fading in over the first part of the way
             Spring { id: rise; preset: Theme.springs.rise; to: 0 }
             transform: Translate { y: rise.value }
             // opacity leads the motion: fully visible by half-way, so the first
             // frames (when a spring from rest has barely moved) aren't blank
-            opacity: root.open ? Math.min(1, 2 * (1 + rise.value / 20)) : (warmedUp ? 0 : 0.01)
+            opacity: root.open ? Math.min(1, 2 * (1 + rise.value / 14)) : (warmedUp ? 0 : 0.01)
             // Drawn once at 1% (invisible) right after startup, so glyphs, icons and
             // effects are ready; a first open paid ~70 ms for that in the recording.
             property bool warmedUp: false

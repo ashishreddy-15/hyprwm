@@ -2,7 +2,7 @@
 -- Ported from ~/swaywm/sway/.config/sway/config (+ config.d).
 -- Differences from Sway:
 --   Super+W/S    tabbed/stacking → Super+G window group, Super+S next tab
---                (Super+W opens Brave Origin, Super+E Nautilus, Super+B toggles the bar)
+--                (Super+W opens Zen Browser, Super+E Nautilus, Super+B toggles the bar)
 --   Super+Shift+B / Super+Shift+V  split → choose where the next window opens
 --   Super+E      toggle split → Super+T
 --   Super+minus  scratchpad → special workspace "scratch"
@@ -21,7 +21,7 @@ local function qs(name) return hl.dsp.global("quickshell:" .. name) end
 
 -- ── Basics ──
 hl.bind(key("Return"),            exec(scripts .. "term.sh"))
-hl.bind(key("w"),                 exec("brave-origin"))
+hl.bind(key("w"),                 exec(os.getenv("HOME") .. "/.local/opt/zen/zen"))
 hl.bind(key("e"),                 exec("nautilus -w"))     -- -w: always a new window
 hl.bind(key("b"),                 qs("bar"))               -- show / hide the bar
 hl.bind(key("o"),                 qs("windows"))           -- window list: every window, type to filter
@@ -30,16 +30,15 @@ hl.bind("ALT + Tab",             qs("windows-next"))
 hl.bind("ALT + SHIFT + Tab",     qs("windows-prev"))
 hl.bind(key("slash"),             qs("keys"))              -- keyboard shortcuts (KeyHelp.qml lists them)
 hl.bind(key("q"),                 hl.dsp.window.close())
+hl.bind(key("space"),             qs("launcher"))
 hl.bind(key("d"),                 qs("launcher"))
 hl.bind(key("x"),                 qs("power"))
 hl.bind(key("v"),                 qs("clipboard"))
-hl.bind(key("CTRL + v"),          exec('cliphist wipe && notify-send -u low "Clipboard" "History cleared"'))
 hl.bind(key("c"),                 qs("calc"))
 hl.bind(key("period"),            qs("emoji"))
 hl.bind(key("SHIFT + r"),         hl.dsp.reload_config())
 hl.bind(key("CTRL + r"),          exec(scripts .. "qs-restart.sh")) -- restart Quickshell (not a global shortcut: works when it's stuck)
 hl.bind(key("SHIFT + Escape"),    exec("loginctl lock-session"))
-hl.bind(key("SHIFT + e"),         hl.dsp.exit()) -- log out (the power menu, Super+X, asks first)
 
 -- Drop-down terminal: foot on the special workspace "dropdown"
 -- (size and position come from the rule in rules.lua)
@@ -85,16 +84,6 @@ hl.bind(key("g"),           hl.dsp.group.toggle())        -- tabs (window group)
 hl.bind(key("s"),           hl.dsp.group.next())          -- next tab in the group
 hl.bind(key("f"),           hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 hl.bind(key("SHIFT + space"), hl.dsp.window.float({ action = "toggle" }))
-
--- Super+Space: move focus between tiled and floating windows
-hl.bind(key("space"), function()
-    local w = hl.get_active_window()
-    if w and w.floating then
-        hl.dispatch(hl.dsp.window.cycle_next({ tiled = true }))
-    else
-        hl.dispatch(hl.dsp.window.cycle_next({ floating = true }))
-    end
-end)
 
 -- ── Scratchpad (special workspace) ──
 hl.bind(key("minus"),         hl.dsp.workspace.toggle_special("scratch"))

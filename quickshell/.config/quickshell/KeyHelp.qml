@@ -20,13 +20,12 @@ Scope {
         { title: "Apps", items: [
             ["Super+Return", "Terminal"],
             ["Super+Shift+Return", "Drop-down terminal"],
-            ["Super+W", "Brave Origin"],
+            ["Super+W", "Zen Browser"],
             ["Super+E", "Files (new window)"],
-            ["Super+D", "App launcher"],
+            ["Super+Space / D", "App launcher"],
             ["Super+C", "Calculator"],
             ["Super+.", "Emoji"],
             ["Super+V", "Clipboard history"],
-            ["Super+Ctrl+V", "Clear clipboard history"],
         ] },
         { title: "Windows", items: [
             ["Super+Q", "Close window"],
@@ -35,7 +34,6 @@ Scope {
             ["Super+Ctrl+H J K L / arrows", "Resize window"],
             ["Super+F", "Fullscreen"],
             ["Super+Shift+Space", "Float / tile"],
-            ["Super+Space", "Focus tiled / floating"],
             ["Super+G", "Group windows as tabs"],
             ["Super+S", "Next tab"],
             ["Super+Shift+B", "Next window opens right"],
@@ -70,7 +68,6 @@ Scope {
         { title: "Session", items: [
             ["Super+Shift+Escape", "Lock"],
             ["Super+X", "Power menu"],
-            ["Super+Shift+E", "Log out (no confirmation)"],
             ["Super+Shift+R", "Reload Hyprland config"],
             ["Super+Ctrl+R", "Restart Quickshell"],
         ] },
@@ -214,6 +211,7 @@ Scope {
             Row {
                 id: columns
                 x: 24
+                width: parent.width - 48
                 anchors.top: line.bottom
                 anchors.topMargin: 8
                 height: win.bodyHeight

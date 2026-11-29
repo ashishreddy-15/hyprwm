@@ -15,6 +15,9 @@ Singleton {
     property bool dnd: false         // notifications paused (Super+Shift+N)
     property bool barShown: true     // Super+B hides / shows the bar on every screen
     property bool focusMode: false   // Super+Shift+F: dnd + hidden bar + dimmed inactive windows
+    property int notifCount: 0           // undismissed notifications in NotificationCenter
+    property bool notifHasCritical: false
+    property bool notifCenterOpen: false
 
     // OSD requests: Osd.qml listens to these
     signal level(string label, int value, bool muted)
@@ -25,6 +28,7 @@ Singleton {
     signal settingsRequested(string section)
     signal powerRequested()
     signal quickRequested(string screen)
+    signal notifToggleRequested(string screen)
 
     function toggleKeepAwake() {
         Quickshell.execDetached([Theme.scripts + "keep-awake.sh", "toggle"]);

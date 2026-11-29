@@ -30,7 +30,9 @@ stays grey, including app icons until you select them.
   amber from 85°; updates come from dnf's cache, click to upgrade in a terminal).
 - Centre: date and time. Click for a month calendar.
 - Right: modes only while they're on (REC, AWAKE, DND, PERF in amber, SAVER
-  in grey), volume and battery meters, and a `···` tray drawer. The meters'
+  in grey), volume and battery meters, the sliders button for Quick settings,
+  a notification bell with the unread count (click for the notification
+  center, right-click for do not disturb), and a `···` tray drawer. The meters'
   sky-to-accent gradient spans the whole track, so the colour itself shows
   the level. Scroll the volume to change it, click it to mute. Its label reads BT while the output is a Bluetooth device. The battery
   reads BAT, CHR or AC, glows softly while charging, and a single sweep of
@@ -52,7 +54,7 @@ one to change it), **Quick settings** switches things in one click,
 **Settings** (`Super+I`) is for choices that need a list (networks, devices,
 themes), and `Super+/` lists every key.
 
-**Launcher** (`Super+D`). Apps, a calculator (`=` or `Super+C`, qalc), emoji
+**Launcher** (`Super+Space` or `Super+D`). Apps, a calculator (`=` or `Super+C`, qalc), emoji
 (`:` or `Super+.`, types into the focused window), and clipboard history
 (`Super+V`, cliphist; `Shift+Delete` removes an entry). Pressing the same key
 again closes it. Also a menu mode for scripts: `scripts/qs-dmenu`, a
@@ -73,9 +75,10 @@ disk and swap use, software versions, hardware, battery health and displays
 **Notifications.** Quickshell is the notification server in this session.
 Popups top right, newest first, with a shrinking horizon line for time left
 (hover pauses it); critical ones stay and turn red. Same-tag notifications
-(brightness, recording, night light) replace each other. `` Super+` `` opens
-the notification center: everything not yet dismissed, grouped by app, with
-per-item and per-app dismiss, clear all, and a do-not-disturb switch.
+(brightness, recording, night light) replace each other. `` Super+` `` or the
+bar's bell icon opens the notification center: everything not yet dismissed,
+grouped by app, with per-item and per-app dismiss, clear all, and a
+do-not-disturb switch.
 
 **Window list** (`Super+O`). Every open window, grouped by workspace, with
 its app's icon and name and the window title; the dot marks the one with focus.
@@ -147,19 +150,19 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 | :--- | :--- |
 | `Super+/` | keyboard shortcuts screen (type to filter) |
 | `Super+Return` · `Super+Shift+Return` | terminal (foot) · drop-down terminal |
-| `Super+W` · `Super+E` | Brave Origin · Nautilus (new window) |
+| `Super+W` · `Super+E` | Zen Browser · Nautilus (new window) |
 | `Super+B` | show / hide the bar |
 | `Super+Shift+F` | focus mode: do not disturb, bar hidden, windows without focus dimmed; again to restore exactly what was on before |
 | `Alt+Tab` · `Super+O` | switch window (hold Alt, Tab to step, release) · window list (type to filter, Enter to go, Delete to close) |
-| `Super+D` · `Super+C` · `Super+.` · `Super+V` | launcher: apps · calculator · emoji · clipboard |
-| `Super+X` · `Super+Shift+E` | power menu · log out |
+| `Super+Space` / `Super+D` · `Super+C` · `Super+.` · `Super+V` | launcher: apps · calculator · emoji · clipboard |
+| `Super+X` | power menu (log out, reboot, shut down ask to confirm) |
 | `Super+Ctrl+R` · `Super+Shift+R` | restart Quickshell (also in the power menu) · reload the Hyprland config |
 | `Super+Shift+Escape` | lock |
 | `Super+Q` | close window |
 | `Super+H/J/K/L` (or arrows) | focus; `+Shift` move, `+Ctrl` resize |
 | `Super+1…0` · `Super+Shift+1…0` | go to workspace · send window there (stay) |
 | `Super+Tab` · `Super+Shift+Tab` | other monitor · send workspace there |
-| `Super+F` · `Super+Shift+Space` · `Super+Space` | fullscreen · float · focus tiled/floating |
+| `Super+F` · `Super+Shift+Space` | fullscreen · float |
 | `Super+G` · `Super+S` | window group (tabs) · next tab |
 | `Super+Shift+B` · `Super+Shift+V` · `Super+T` | next window opens right · below · toggle split |
 | `Super+-` · `Super+Shift+-` | scratchpad show · send |
@@ -187,7 +190,7 @@ On Fedora (not Atomic), from the cloned repo, as your own user:
 The installer asks whether to add the login theme and the boot themes. To choose
 up front, use `--sddm` (login theme), `--boot` (GRUB and Plymouth), `--themes`
 (both) or `--no-themes`. With `--yes`, themes are installed only if you name
-them. `--wacom` sets up the pad buttons. See `./install.sh --help`. Brave Origin (`Super+W`)
+them. `--wacom` sets up the pad buttons. See `./install.sh --help`. Zen Browser (`Super+W`)
 isn't installed by the script.
 
 - **If it stops** (error, Ctrl+C, power cut), run `./install.sh` again. It keeps

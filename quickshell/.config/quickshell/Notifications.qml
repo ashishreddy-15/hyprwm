@@ -23,6 +23,17 @@ Scope {
     property var popups: []
     property var arrived: ({})          // notification id → arrival time (ms), for "5 min ago"
     readonly property bool centerOpen: center.open
+    readonly property int trackedCount: server.trackedNotifications.values.length
+    readonly property bool trackedCritical: server.trackedNotifications.values.some(n => n.urgency === NotificationUrgency.Critical)
+
+    onTrackedCountChanged: Status.notifCount = trackedCount
+    onTrackedCriticalChanged: Status.notifHasCritical = trackedCritical
+    onCenterOpenChanged: Status.notifCenterOpen = centerOpen
+    Component.onCompleted: {
+        Status.notifCount = trackedCount;
+        Status.notifHasCritical = trackedCritical;
+        Status.notifCenterOpen = centerOpen;
+    }
 
     function tagOf(n) {
         const h = n.hints || {};
@@ -36,8 +47,19 @@ Scope {
         if (list.length > 0) show(list[list.length - 1]);
     }
     function toggleCenter() {
+        center.targetScreen = "";
         center.open = !center.open;
         if (center.open) popups = [];   // the center shows them; don't overlap
+    }
+    function toggleCenterFromBar(screenName) {
+        if (!center.open && Date.now() - center.closedByGrab < 300) return;
+        center.targetScreen = screenName || "";
+        center.open = !center.open;
+        if (center.open) popups = [];
+    }
+    Connections {
+        target: Status
+        function onNotifToggleRequested(screenName) { root.toggleCenterFromBar(screenName) }
     }
     function clearAll() {
         for (const n of Array.from(server.trackedNotifications.values)) n.dismiss();

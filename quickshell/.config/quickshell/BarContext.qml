@@ -33,7 +33,7 @@ Item {
         const e = DesktopEntries.heuristicLookup(appId);
         return e && e.name ? e.name : appId;
     }
-    // Drop the app's own name from the end ("… - YouTube - Brave Origin")
+    // Drop the app's own name from the end ("… - YouTube - Zen Browser")
     readonly property string winTitle: {
         if (!win) return "";
         let t = (win.title || "").trim();

@@ -527,8 +527,8 @@ step_verify() {
         command -v "$c" >/dev/null || missing+=("$c")
     done
     (( ${#missing[@]} == 0 )) || warn "commands not found: ${missing[*]}"
-    command -v brave-origin >/dev/null \
-        || warn "brave-origin not found: install it, or change the Super+W bind in modules/binds.lua"
+    (command -v zen-browser >/dev/null || command -v zen >/dev/null || [[ -x "$HOME/.local/opt/zen/zen" ]]) \
+        || warn "Zen Browser not found: install it, or change the Super+W bind in modules/binds.lua"
     if command -v Hyprland >/dev/null; then
         if f=$(Hyprland --verify-config -c "$HOME/.config/hypr/hyprland.lua" 2>&1); then
             ok "Hyprland config is valid"

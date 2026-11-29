@@ -8,7 +8,7 @@ import Quickshell.Wayland
 // Glow island: one centred island at the top of every screen.
 //   left:   this screen's workspaces · the focused window, or a system glance
 //   centre: date and time (click: calendar)
-//   right:  modes (REC, AWAKE, DND, PERF in amber; SAVER grey; only while on) · VOL (BT on a Bluetooth output) · BAT · quick settings · tray
+//   right:  modes (REC, AWAKE, DND, PERF in amber; SAVER grey; only while on) · VOL (BT on a Bluetooth output) · BAT · quick settings · notifications · tray
 // A soft glow on the island's top edge sits above the active workspace;
 // it dims on the screen that doesn't have focus.
 Variants {
@@ -209,6 +209,53 @@ Variants {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: quick.toggleFromBar()
+                    }
+                }
+
+                // Notification center: bell + unread count (also Super+`; right-click: DND)
+                Item {
+                    id: notifBtn
+                    anchors.verticalCenter: parent.verticalCenter
+                    implicitWidth: notifRow.implicitWidth
+                    implicitHeight: notifRow.implicitHeight
+                    readonly property bool hasUnread: Status.notifCount > 0
+                    readonly property color tone: Status.notifHasCritical ? Theme.red
+                        : Status.dnd ? Theme.amber
+                        : hasUnread ? Theme.accent
+                        : (Status.notifCenterOpen || notifMouse.containsMouse ? Theme.fg : Theme.muted)
+
+                    Row {
+                        id: notifRow
+                        spacing: Math.round(bar.fontSize * 0.35)
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: Status.dnd ? (notifBtn.hasUnread ? "\uf1f6" : "\uf1f7")
+                                : (notifBtn.hasUnread ? "\uf0f3" : "\uf0a2")
+                            font.family: Theme.font
+                            font.pixelSize: bar.fontSize
+                            color: notifBtn.tone
+                        }
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: notifBtn.hasUnread
+                            text: Status.notifCount > 99 ? "99+" : String(Status.notifCount)
+                            font.family: Theme.font
+                            font.pixelSize: Math.round(bar.fontSize * 0.85)
+                            color: Status.notifHasCritical ? Theme.red
+                                : Status.dnd ? Theme.amber
+                                : Theme.fg
+                        }
+                    }
+                    MouseArea {
+                        id: notifMouse
+                        anchors { fill: parent; margins: -6 }
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton) Status.toggleDnd();
+                            else Status.notifToggleRequested(bar.modelData.name);
+                        }
                     }
                 }
 
