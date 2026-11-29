@@ -1,0 +1,101 @@
+/* Horizon login (gtkgreet in cage). Installed to /etc/greetd/horizon/ by
+ * ~/hyprwm/setup/greetd.sh, with the wallpaper as background.jpg.
+ * The same scene as the lock screen: the dusk photo, the clock large, and the
+ * card on the dark ground below the horizon. Palette: Theme.qml. */
+
+* {
+    font-family: "Maple Mono NF", "Maple Mono", monospace;
+    font-size: 15px;
+    color: #e6e8e1;
+    text-shadow: none;
+    -gtk-icon-shadow: none;
+}
+
+window, window.background {
+    background-color: #13160f;
+    background-image: url("file:///etc/greetd/horizon/background.jpg");
+    background-size: cover;
+    background-position: center;
+}
+
+/* the card: translucent, below the horizon (pushed down from the centre) */
+#body {
+    background-color: rgba(22, 26, 20, 0.86);
+    border: 1px solid #2e342a;
+    border-radius: 10px;
+    padding: 34px 44px 30px 44px;
+    margin-top: 320px;
+    box-shadow: 0 6px 24px rgba(15, 17, 13, 0.7);
+}
+
+#clock {
+    font-size: 40px;
+    font-weight: 200;
+    color: #e6e8e1;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+label {
+    color: #8c9384;
+}
+
+/* user and password: text over the horizon line */
+entry, #input-field {
+    min-width: 300px;
+    background: transparent;
+    background-image: none;
+    border: none;
+    border-bottom: 1px solid #6fa3b8;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 8px 2px;
+    margin: 6px 0;
+    color: #e6e8e1;
+    caret-color: #e6e8e1;
+}
+entry:focus, #input-field:focus {
+    border-bottom: 1px solid #e6e8e1;
+    box-shadow: none;
+}
+entry placeholder {
+    color: #5a6152;
+}
+
+/* the session (Hyprland / Sway) */
+combobox button, #command-selector button {
+    background: transparent;
+    background-image: none;
+    border: 1px solid #2e342a;
+    border-radius: 6px;
+    box-shadow: none;
+    padding: 6px 12px;
+    color: #8c9384;
+}
+combobox button:hover { background-color: #20251d; color: #e6e8e1; }
+menu, .menu, .context-menu {
+    background-color: #161a14;
+    border: 1px solid #2e342a;
+}
+menuitem:hover, menu menuitem:hover {
+    background-color: #222820;
+}
+
+/* buttons */
+button {
+    background: transparent;
+    background-image: none;
+    border: 1px solid #2e342a;
+    border-radius: 6px;
+    box-shadow: none;
+    padding: 6px 18px;
+    color: #8c9384;
+}
+button:hover {
+    background-color: #20251d;
+    color: #e6e8e1;
+}
+button:focus, button:active {
+    border-color: #6fa3b8;
+    color: #e6e8e1;
+}
