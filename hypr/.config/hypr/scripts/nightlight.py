@@ -6,6 +6,7 @@
                                   lasts until the next sunrise or sunset
     nightlight.py status          sunrise, sunset and the target right now
     nightlight.py status --at HH:MM   the same for another time today
+    nightlight.py state           "warm" or "day": what applies now (Quick settings)
 
 Schedule (local time), warm = 4500 K, day = no filter:
     before sunrise        warm
@@ -168,6 +169,8 @@ def main(argv):
         cmd_daemon()
     elif cmd == "toggle":
         cmd_toggle()
+    elif cmd == "state":
+        print("warm" if effective_k(dt.datetime.now(TZ)) < DAY_K - 50 else "day")
     elif cmd == "status":
         now = dt.datetime.now(TZ)
         if "--at" in args:
