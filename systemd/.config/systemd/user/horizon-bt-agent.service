@@ -1,0 +1,14 @@
+# Bluetooth pairing agent: puts BlueZ's pairing questions to you in the shell
+# (scripts/bt-agent.py, BtPrompt.qml). Not enabled: Quickshell starts it while
+# Settings > Bluetooth is open, so Python doesn't sit in memory at idle.
+#   journalctl --user -u horizon-bt-agent -f
+[Unit]
+Description=Bluetooth pairing agent (asks through the Horizon shell)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=%h/.config/hypr/scripts/bt-agent.py
+Restart=on-failure
+RestartSec=2
