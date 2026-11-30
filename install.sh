@@ -4,7 +4,7 @@
 #   packages   the sdegler/hyprland COPR (limited to the Hyprland stack)
 #              and everything the configs and scripts call
 #   fonts      Maple Mono and Maple Mono NF, pinned by SHA-256
-#   configs    stow hypr foot quickshell systemd zsh fastfetch into ~ (files in the way
+#   configs    stow hypr foot quickshell systemd zsh fastfetch nvim into ~ (files in the way
 #              are moved to ~/.horizon-backup/<time>/ and recorded)
 #   extras     --boot (asks about the boot themes)
 #   verify     power service, fonts, commands, Hyprland config
@@ -42,7 +42,7 @@ unset CDPATH
 
 REPO="$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")"
 readonly REPO
-readonly STOW_PACKAGES=(hypr foot quickshell systemd zsh fastfetch)
+readonly STOW_PACKAGES=(hypr foot quickshell systemd zsh fastfetch nvim)
 
 readonly COPR=sdegler/hyprland
 readonly COPR_ID="copr:copr.fedorainfracloud.org:sdegler:hyprland"
@@ -251,6 +251,10 @@ package_list() {
         pciutils python3-gobject
         # the shell: zsh with its two plugins, fzf, zoxide, fd, bat, and fastfetch
         zsh zsh-autosuggestions zsh-syntax-highlighting fzf zoxide fd-find bat fastfetch
+        # the editor: neovim, with ripgrep (telescope), gcc/make (fzf-native), tree-sitter-cli
+        # (parsers), and go and npm, which Mason needs to install gopls, pyright, ts_ls and yamlls.
+        # Java and Maven come from SDKMAN, not dnf (see the README)
+        neovim ripgrep gcc make tree-sitter-cli golang nodejs-npm
         # needed by this installer
         curl unzip
     )
