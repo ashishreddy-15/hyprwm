@@ -68,7 +68,7 @@
     { "type": "terminal", "key": "  terminal", "format": "{pretty-name} {version}" },
     { "type": "terminalfont", "key": "  font", "format": "{name}" },
     { "type": "shell", "key": "  shell", "format": "{pretty-name} {version}" },
-    // what Settings > Appearance set (gsettings, shared with the Sway session)
+    // what Settings > Appearance set (gsettings)
     { "type": "command", "key": "  theme", "shell": "/bin/sh", "text": "g() { gsettings get org.gnome.desktop.interface $1 | tr -d \"'\"; }; printf '%s \\033[90m·\\033[0m %s icons \\033[90m·\\033[0m %s cursor' \"$(g gtk-theme)\" \"$(g icon-theme)\" \"$(g cursor-theme)\"" },
     "break",
 

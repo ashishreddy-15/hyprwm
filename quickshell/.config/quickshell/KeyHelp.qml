@@ -1,15 +1,12 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 
 // Keyboard shortcuts screen (Super+/), centred on the focused screen.
 // Everything fits at once in three columns. Type to filter, Escape or a click
 // outside closes. The list is written here: when you change a bind in
 // ~/.config/hypr/modules/binds.lua, change it here too.
-//
-//   qs ipc call keys toggle
 Scope {
     id: root
 
@@ -108,11 +105,6 @@ Scope {
     function show() { query = ""; open = true; Qt.callLater(() => keys.forceActiveFocus()) }
     function hide() { open = false }
     function toggle() { if (open) hide(); else show() }
-
-    IpcHandler {
-        target: "keys"
-        function toggle(): void { root.toggle() }
-    }
 
     PanelWindow {
         id: win

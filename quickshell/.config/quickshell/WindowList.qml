@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 
@@ -19,9 +18,6 @@ import Quickshell.Widgets
 // Both open on the window you used before this one, so Alt+Tab (or Super+O,
 // Enter) switches back and forth. No live previews: it reads Hyprland's
 // window list when it opens and draws text and icons only.
-//
-//   qs ipc call windows toggle
-//   qs ipc call windows cycle 1     (what Alt+Tab does; -1 for Alt+Shift+Tab)
 Scope {
     id: root
 
@@ -138,12 +134,6 @@ Scope {
     }
     function hide() { open = false }
     function toggle() { if (open) hide(); else show() }
-
-    IpcHandler {
-        target: "windows"
-        function toggle(): void { root.toggle() }
-        function cycle(step: int): void { root.cycle(step) }
-    }
 
     // ── sizes ──
     readonly property int fontSize: win.laptop ? 14 : 12

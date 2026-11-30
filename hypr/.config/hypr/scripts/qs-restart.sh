@@ -14,10 +14,8 @@ if [[ $(timeout 2 qs ipc call lock secure 2>/dev/null) == true ]]; then
     exit 1
 fi
 
-# the loop first (it would start a second qs), then Quickshell; the second
-# pattern is the loop's form before qs-loop.sh existed
+# the loop first (it would start a second qs), then Quickshell
 pkill -u "$USER" -f '/qs-loop\.sh$'
-pkill -u "$USER" -f '^sh -c until qs; do sleep 1; done$'
 pkill -xu "$USER" qs
 for _ in $(seq 30); do
     pgrep -xu "$USER" qs >/dev/null || break

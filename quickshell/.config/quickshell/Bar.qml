@@ -20,7 +20,7 @@ Variants {
         required property ShellScreen modelData
         screen: modelData
 
-        // Laptop panel (~160 ppi) gets larger text than the 27" (~109 ppi), as in Sway
+        // Laptop panel (~160 ppi) gets larger text than the 27" (~109 ppi)
         readonly property bool laptop: modelData.name.startsWith("eDP")
         readonly property int fontSize: laptop ? 14 : 12
         readonly property int islandHeight: laptop ? 32 : 28
@@ -148,7 +148,7 @@ Variants {
                 ModeLabel { size: bar.fontSize; text: "REC";   shown: Status.recording }
                 ModeLabel { size: bar.fontSize; text: "AWAKE"; shown: Status.keepAwake; onClicked: Status.toggleKeepAwake() }
                 ModeLabel { size: bar.fontSize; text: "DND";   shown: Status.dnd;       onClicked: Status.toggleDnd() }
-                // power profile: Balanced is normal and shows nothing (as in the Sway bar)
+                // power profile: Balanced is normal and shows nothing
                 ModeLabel { size: bar.fontSize; text: "PERF";  shown: PowerProfiles.profile === PowerProfile.Performance; onClicked: quick.toggleFromBar() }
                 ModeLabel { size: bar.fontSize; text: "SAVER"; shown: PowerProfiles.profile === PowerProfile.PowerSaver; tone: Theme.muted; onClicked: quick.toggleFromBar() }
 
@@ -190,7 +190,7 @@ Variants {
                     onClicked: quick.toggleFromBar()   // Quick settings
                     fraction: pct
                     value: whole
-                    // same thresholds as the Sway bar: warning 25, critical 15 (on battery only)
+                    // warning 25, critical 15 (on battery only)
                     tone: !UPower.onBattery ? "transparent"
                         : whole <= 15 ? Theme.red
                         : whole <= 25 ? Theme.amber : "transparent"

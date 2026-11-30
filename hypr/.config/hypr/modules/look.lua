@@ -81,20 +81,20 @@ hl.config({
 
     dwindle = {
         preserve_split = true,
-        force_split    = 2, -- new windows open right/below, as in Sway
+        force_split    = 2, -- new windows open right/below, 
     },
 
     misc = {
         disable_hyprland_logo   = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
-        background_color        = P.rgb("ground"), -- shown until Quickshell draws the wallpaper
+        background_color        = P.rgb("ground"), -- shown until swaybg draws the wallpaper
         font_family             = "Maple Mono NF",
         key_press_enables_dpms  = true,
         mouse_move_enables_dpms = true,
         enable_swallow          = false,
         animate_manual_resizes  = false,
-        -- If hyprlock ever crashes, a new one can take over the lock from a TTY:
+        -- If the lock (Quickshell, or the hyprlock fallback) crashes, a new one can take over from a TTY:
         --   hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")'
         allow_session_lock_restore = true,
     },

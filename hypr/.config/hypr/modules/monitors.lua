@@ -1,17 +1,16 @@
 -- ── Monitors ─────────────────────────────────────────────────
--- Physical layout (same as Sway / kanshi):
+-- Physical layout :
 --   [laptop eDP-1] [Samsung 27"]
 --   eDP-1    x=0..1920,    y=240..1440  (bottom-aligned with the Samsung)
 --   Samsung  x=1920..4480, y=0..1440    @100Hz
 -- The Samsung is matched by make/model/serial, so it works on HDMI or USB-C.
 -- Any other external screen goes to the right at its preferred mode.
 --
--- Hyprland handles hotplug itself, so kanshi is not used here (it only
--- runs in the Sway session, via graphical-session.target).
+-- Hyprland handles hotplug itself.
 --
 -- Workspaces: 1-5 prefer the Samsung, 6-10 prefer the laptop, each falling
 -- back to the other screen. When a screen comes back, its workspaces move
--- back to it (Sway did this with `workspace N output A B`).
+-- back to it.
 --
 -- Lid: closing it turns the laptop panel off, but only while another screen
 -- is connected; otherwise logind handles the lid (suspend) as usual.

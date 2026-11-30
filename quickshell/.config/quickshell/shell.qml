@@ -8,9 +8,10 @@ import Quickshell.Io
 // Quickshell reloads this on save; `qs log` shows errors.
 //
 // Built: bar (glow island), notifications, OSD, launcher, power menu,
-// window list, lock screen, polkit agent.
-// Icons: Papirus-Dark for Quickshell only (GTK/Sway keep their own theme).
-// `qs ipc` targets (launcher, power, notifications, osd, shell) are bound in ~/.config/hypr/modules/binds.lua.
+// window list, lock screen, polkit agent, battery warnings.
+// Icons: Papirus-Dark for Quickshell only (GTK apps keep their own theme).
+// Keys come in as Hyprland global shortcuts (Shortcuts.qml). The `qs ipc`
+// targets are for scripts: shell, lock, osd, btprompt, status.
 ShellRoot {
     // `qs ipc call shell reload` — edits to the stowed (symlinked) files are
     // not always picked up by Quickshell's file watcher, so reload explicitly.
@@ -31,5 +32,6 @@ ShellRoot {
     BtPrompt {}
     Lock { id: lock }
     Polkit {}
+    BatteryWarning {}
     Shortcuts { launcher: launcher; power: power; notifications: notifications; windowList: windowList; keyHelp: keyHelp; settings: settings }
 }

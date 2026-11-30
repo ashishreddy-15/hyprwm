@@ -1,12 +1,11 @@
 # hyprwm — Horizon
 
 Hyprland + Quickshell session built from the dusk horizon wallpaper.
-Runs next to the Sway setup in `~/swaywm`: same palette (`~/swaywm/colors.md`,
-plus `sky #06587a` for gradients), same keybindings, separate daemons.
-Pick **Hyprland** or **Sway** on the login screen.
+The palette lives in `quickshell/.config/quickshell/Theme.qml` and
+`hypr/.config/hypr/modules/palette.lua` (plus `sky #06587a` for gradients).
 
 The same scene runs from the power button to the desktop: the GRUB menu, the
-disk passphrase at boot (Plymouth), the SDDM login, the desktop, and the lock
+disk passphrase at boot (Plymouth), the login, the desktop, and the lock
 screen all use the photo, Maple Mono and the horizon line.
 
 ![Empty workspace: the dusk wallpaper, a notification top right, and the launcher rising out of the bar island](docs/screenshot.png)
@@ -17,7 +16,7 @@ active workspace, the selected row in a menu and a notification's remaining
 time, and amber means a mode is on (REC, AWAKE, DND, PERF). Everything else
 stays grey, including app icons until you select them.
 
-![Two tiled windows: nvim with the look config, kitty with the repo tree](docs/screenshot-work.png)
+![Two tiled windows: nvim with the look config, a terminal with the repo tree](docs/screenshot-work.png)
 
 ## What's in it
 
@@ -37,6 +36,8 @@ stays grey, including app icons until you select them.
   the level. Scroll the volume to change it, click it to mute. Its label reads BT while the output is a Bluetooth device. The battery
   reads BAT, CHR or AC, glows softly while charging, and a single sweep of
   light runs along it when the charger is plugged in or out.
+  Quickshell warns at 15% and 5% while discharging (from UPower). The REC and
+  AWAKE flags aren't polled: the scripts tell the bar when they change.
 - Click the sliders button (or the battery, or press `Super+A`) for **Quick
   settings**.
 
@@ -57,8 +58,7 @@ themes), and `Super+/` lists every key.
 **Launcher** (`Super+Space` or `Super+D`). Apps, a calculator (`=` or `Super+C`, qalc), emoji
 (`:` or `Super+.`, types into the focused window), and clipboard history
 (`Super+V`, cliphist; `Shift+Delete` removes an entry). Pressing the same key
-again closes it. Also a menu mode for scripts: `scripts/qs-dmenu`, a
-`rofi -dmenu` stand-in.
+again closes it.
 
 **Settings** (`Super+I`). A floating window with a sidebar, from
 `~/Projects/dotfiles`. **Wi-Fi**: on / off, networks, join (a new password goes
@@ -162,7 +162,7 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 | `Super+Shift+B` · `Super+Shift+V` · `Super+T` | next window opens right · below · toggle split |
 | `Super+-` · `Super+Shift+-` | scratchpad show · send |
 | `` Super+` `` · `` Super+Shift+` `` · `Super+Shift+N` | notification center · clear all · do not disturb |
-| `Super+N` | night light (follows sunset; press to flip it until the next sunrise or sunset) |
+| `Super+N` | night light: warm in the evening and day in the morning at the fixed times in `hyprsunset.conf`; press to flip it until the next scheduled switch |
 | `Super+I` · `Super+Shift+A` | settings (appearance, about) · settings on Appearance |
 | `Super+[` · `Super+]` | brightness (laptop panel or DDC monitor, whichever is focused) |
 | `Print` · `Alt+Print` · `Ctrl+Print` · `Shift+Print` | screenshot screen · window · area · record area |
@@ -182,10 +182,9 @@ On Fedora (not Atomic), from the cloned repo, as your own user:
 ```
 
 `--lean` turns off unused services (see "Lower resource use").
-The installer asks whether to add the login theme and the boot themes. To choose
-up front, use `--sddm` (login theme), `--boot` (GRUB and Plymouth), `--themes`
-(both) or `--no-themes`. With `--yes`, themes are installed only if you name
-them. `--wacom` sets up the pad buttons. See `./install.sh --help`. Zen Browser (`Super+W`)
+The installer asks whether to add the boot themes (GRUB and Plymouth). To
+choose up front, use `--boot`. With `--yes`, they are installed only if you name
+it. See `./install.sh --help`. Zen Browser (`Super+W`)
 isn't installed by the script.
 
 - **If it stops** (error, Ctrl+C, power cut), run `./install.sh` again. It keeps
@@ -208,29 +207,28 @@ The sections below describe the same steps by hand.
 | `hypr`       | `~/.config/hypr`        | `hyprland.lua` (Lua config, Hyprland 0.57+) split into `modules/`, hypridle, hyprlock (the lock screen's fallback), scripts, the wallpaper (drawn by swaybg, which uses ~150 MB less than drawing it in Quickshell) |
 | `quickshell` | `~/.config/quickshell`  | bar, notifications, OSD, launcher, power menu, quick settings, settings, calendar, tray menus, lock screen, polkit prompt |
 | `systemd`    | `~/.config/systemd/user` | `hyprland-session.target` (needed for xdg-desktop-portal), drop-ins keeping kanshi and the accessibility bus (at-spi) out of Hyprland, and the on-demand Bluetooth pairing agent |
-| `foot`       | `~/.config/foot`        | the terminal, in server mode: `foot-server.socket` starts one server on the first window, and every window is a `footclient` (a few MB each; a kitty window cost ~115 MB) |
+| `foot`       | `~/.config/foot`        | the terminal, in server mode: `foot-server.socket` starts one server on the first window, and every window is a `footclient` (a few MB each) |
 | `zsh`        | `~/.zshenv`, `~/.config/zsh` | the shell: plain zsh, no framework (a terminal starts in a few ms): a prompt with the git branch, time taken and exit code that starts no programs, history shared between terminals, fzf (Ctrl+R, Ctrl+T, Alt+C), zoxide (`z`), autosuggestions and syntax highlighting from Fedora, your aliases. It also sets foot's window title to the folder or the running command. `chsh -s /usr/bin/zsh` makes it your shell |
 | `fastfetch`  | `~/.config/fastfetch`   | `fastfetch`: the wallpaper's horizon (stars, the volcano, the blue band over the amber glow) drawn in the terminal's colours, then the system in the bar's style: grey lowercase labels, meters before their numbers (accent, amber from 70%, red from 90%), Hyprland, Quickshell, the displays, login, terminal font and the Appearance theme. Not started by zsh, so terminals stay fast |
-| `kitty`      | `~/.config/kitty`       | kitty's config, same font and colours, kept for switching back (install kitty, and launch it instead of `scripts/term.sh` in `modules/binds.lua`) |
 
 ```sh
-cd ~/hyprwm && stow hypr foot kitty quickshell systemd zsh fastfetch
+cd ~/hyprwm && stow hypr foot quickshell systemd zsh fastfetch
 systemctl --user enable foot-server.socket
 ```
 
 After adding a new file to a package, run `stow -R <package>` so it gets
 linked too. `setup/` isn't stowed: it holds the installers for the login
-screen (`setup/sddm.sh`) and the boot screens (`setup/boot.sh`), which need sudo.
+(`setup/greetd.sh`) and the boot screens (`setup/boot.sh`), which need sudo.
 
 ## System packages
 
 Hyprland is no longer in Fedora's repos; it comes from the `sdegler/hyprland`
-COPR, limited to the Hyprland stack so it can't replace Fedora's waybar or kitty:
+COPR, limited to the Hyprland stack so it can't replace Fedora's waybar:
 
 ```sh
 sudo dnf copr enable sdegler/hyprland
 sudo dnf config-manager setopt "copr:copr.fedorainfracloud.org:sdegler:hyprland.includepkgs=hypr*,aquamarine*,xdg-desktop-portal-hyprland*,glaze*"
-sudo dnf install hyprland hyprlock hypridle hyprpicker hyprpolkitagent hyprsunset \
+sudo dnf install hyprland hyprlock hypridle hyprpolkitagent hyprsunset \
   xdg-desktop-portal-hyprland quickshell foot qt6-qt5compat qt6-qtmultimedia \
   papirus-icon-theme-dark
 ```
@@ -239,9 +237,9 @@ hyprpolkitagent is only the fallback now (Quickshell is the polkit agent), and
 hyprlock is the lock screen's fallback. For the boot screens:
 `plymouth-plugin-script` (Fedora repo) and `python3-pillow` to build them.
 
-Shared with the Sway setup (already installed there): grim, slurp, wl-clipboard,
+Also needed: grim, slurp, wl-clipboard,
 cliphist, brightnessctl, ddcutil, playerctl, wf-recorder, jq, libnotify,
-network-manager-applet, blueman, qalculate (qalc), wtype, tuned-ppd (or
+network-manager-applet, qalculate (qalc), wtype, tuned-ppd (or
 power-profiles-daemon after `setup/lean.sh`).
 
 `quickshell/.config/quickshell/data/emoji.tsv` was generated once from
@@ -266,12 +264,11 @@ setup/doas.sh --undo     # the package's own doas.conf back
 
 `setup/greetd.sh` (or `./install.sh --greetd`) replaces SDDM with **greetd +
 tuigreet**: a plain text login on tty1 with the clock; type your user and
-password, F3 picks the session (Hyprland or Sway), and it remembers the last
+password, F3 picks the session, and it remembers the last
 user and their session. The console font becomes Terminus 12x24 (`ter-v24n`
 in `/etc/vconsole.conf`), instead of the default 8x16 that is tiny on these
 screens. SDDM stays in memory for the whole session (~40 MB); greetd stays at
-~3 MB and tuigreet exits once you're logged in. The SDDM theme below is unused
-while greetd is the login.
+~3 MB and tuigreet exits once you're logged in.
 
 ```sh
 setup/greetd.sh --dry-run   # what would change
@@ -282,25 +279,6 @@ setup/greetd.sh --undo      # back to SDDM
 
 If the login doesn't come up after a reboot: Ctrl+Alt+F3, log in on the text
 console, run `~/hyprwm/setup/greetd.sh --undo`, and reboot.
-
-## Login screen (SDDM)
-
-`setup/sddm.sh` installs the **horizon** SDDM theme: the dusk wallpaper, the
-clock in the sky, the password on the horizon line (red after a wrong
-password, CAPS LOCK in amber), and a bar-style island with the session
-(Hyprland / Sway, click to switch) and suspend / reboot / shut down. With two
-screens the form goes on the larger one; the other shows the wallpaper.
-
-```sh
-setup/sddm.sh --test        # preview in a window, nothing installed
-setup/sddm.sh               # install (sudo); shows at the next login screen
-setup/sddm.sh --uninstall   # back to the "mono" theme from ~/swaywm
-```
-
-It only adds `/etc/sddm.conf.d/20-horizon.conf` (theme switch) and the theme
-directory; the greeter's compositor setup (outputs, input, lid) stays with
-`~/swaywm/setup/sddm.sh`. If the greeter ever breaks: Ctrl+Alt+F3, log in,
-`sudo rm /etc/sddm.conf.d/20-horizon.conf && sudo systemctl restart sddm`.
 
 ## Boot screens (GRUB and Plymouth)
 
@@ -369,52 +347,14 @@ cache), kmscon on the text consoles (the recovery path above) and plocate's
 daily index. Avahi goes too, so network printers and `.local` names aren't
 found by themselves.
 
-## Wacom tablet (Intuos BT S)
-
-Works over USB and Bluetooth (pair once with `bluetoothctl`, then `trust` it so
-it reconnects by itself).
-
-- **Pen mapping** — `modules/tablet.lua` maps the pen to the monitor Obsidian
-  is on (move Obsidian to the other screen and the pen follows), else the
-  Samsung, else the laptop panel. The tablet area is cropped to the screen's
-  shape (16:9 for the Samsung; the 16:10 laptop panel uses the whole surface)
-  so strokes aren't stretched. It re-runs when a monitor or Obsidian window
-  is added, closed or moved. Layout I use: notes on the Samsung (straight
-  ahead), video/tutorial on the laptop to the left.
-- **Pad buttons** — Hyprland has no pad bindings, so `scripts/wacom-pad.py`
-  reads the pad and types shortcuts through a virtual keyboard. It is started
-  from `modules/autostart.lua` and survives the tablet disconnecting.
-
-  | Key | Everywhere | Obsidian, on an `.excalidraw` drawing |
-  |---|---|---|
-  | 1 | Undo (`Ctrl+Z`) | |
-  | 2 | Play/pause media (`playerctl`) | |
-  | 3 | | Eraser (`E`) |
-  | 4 | | Pen (`P`) |
-
-  To change a button, edit the `PROFILES` block at the top of the script (it
-  explains the syntax), then restart it: `pkill -f wacom-pad.py` and start
-  `~/.config/hypr/scripts/wacom-pad.py` again (or log out and in).
-  A value starting with `!` runs a command instead of a key (key 2 does that).
-  `wacom-pad.py learn` prints each button you press with the focused window's
-  class and title, for writing new rules.
-- **One-time system setup** (not in the repo):
-  `sudo dnf install python3-evdev` and `/etc/udev/rules.d/70-wacom-pad.rules`,
-  which gives the logged-in user read access to the pad and `/dev/uinput`:
-
-  ```
-  SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Wacom Intuos BT S Pad", TAG+="uaccess"
-  KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
-  ```
-
 ## Checking changes
 
 ```sh
 Hyprland --verify-config                 # Lua config errors, without reloading
 hyprctl configerrors                     # inside a running session
 qs ipc call shell reload                 # reload Quickshell (edits to stowed files aren't always noticed)
-qs ipc show                              # IPC targets for scripts (launcher, power, notifications, osd, shell, lock, polkit)
-qs ipc call polkit status                # "registered" when Quickshell is the polkit agent
+qs ipc show                              # IPC targets for scripts (osd, lock, btprompt, shell, status)
+qs ipc call status refresh               # re-read the bar's mode flags (REC, AWAKE); scripts call this when they change one
 hyprctl globalshortcuts                  # the quickshell:* shortcuts the keys use
 ```
 
@@ -423,10 +363,3 @@ in the power menu) restarts Quickshell (`scripts/qs-restart.sh`). It is a
 Hyprland bind, so it works even when Quickshell is stuck; it does nothing while
 the lock screen is up. If the launcher, power menu or notification keys stop
 responding, Quickshell isn't running: press `Super+Ctrl+R`.
-
-## Not shared with Sway
-
-kanshi (Hyprland handles monitors itself: `modules/monitors.lua`), waybar,
-dunst, rofi, swayidle/swaylock, foot, the polkit agent. Keep-awake state is separate too
-(`$XDG_RUNTIME_DIR/hypr-keep-awake`). Shared: gsettings (appearance), the
-power profile (tuned-ppd or power-profiles-daemon), and the clipboard history.

@@ -19,9 +19,7 @@ local floating = {
     "^xdg-desktop-portal-gtk$",
     "^(org[.]pulseaudio[.])?pavucontrol(-qt)?$",
     "^nm-connection-editor$",
-    "^[.]?blueman-manager.*$",
     "^(org[.]hyprland[.])?hyprpolkitagent$",
-    "^qalculate-gtk$",
 }
 for i, class in ipairs(floating) do
     hl.window_rule({ name = "float-" .. i, match = { class = class }, float = true, center = true })

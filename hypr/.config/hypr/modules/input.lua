@@ -1,4 +1,4 @@
--- ── Input (same as Sway) ─────────────────────────────────────
+-- ── Input ─────────────────────────────────────
 -- Key repeat starts after 400 ms held, then 30 chars/s.
 -- Caps Lock acts as Escape. Touchpad: tap to click, natural scrolling,
 -- disabled while typing, two-finger scroll, middle-click emulation.

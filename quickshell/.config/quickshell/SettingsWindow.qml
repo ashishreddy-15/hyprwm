@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 
 // Settings (Super+I): an ordinary floating window with a sidebar, so it can sit
 // beside other windows while you try a change. Hyprland floats and centres it
@@ -13,9 +12,6 @@ import Quickshell.Io
 //   Super+Shift+A    open on Appearance
 //   Ctrl+Up / Down   change section
 //   Esc, Super+Q     close
-//
-//   qs ipc call settings toggle
-//   qs ipc call settings open <section>
 //
 // To add a section: write SettingsXyz.qml and add a line to `sections`. The
 // page may define handleKey(event) -> bool and a `hint` string for the footer.
@@ -47,13 +43,6 @@ Scope {
     Connections {
         target: Status
         function onSettingsRequested(section) { root.show(section) }
-    }
-
-    IpcHandler {
-        target: "settings"
-        function toggle(): void { root.toggle() }
-        function open(section: string): void { root.show(section) }
-        function close(): void { root.open = false }
     }
 
     LazyLoader {

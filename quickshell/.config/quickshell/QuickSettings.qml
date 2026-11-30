@@ -52,8 +52,8 @@ PanelWindow {
         if (id === "wifi") run(["wifi", info.wifi ? "off" : "on"], { wifi: !info.wifi });
         else if (id === "bt") run(["bluetooth", info.bluetooth ? "off" : "on"], { bluetooth: !info.bluetooth });
         else if (id === "night") {
-            // nightlight.py: warm / day until the next sunrise or sunset
-            Quickshell.execDetached([Theme.scripts + "nightlight.py", "toggle"]);
+            // nightlight.sh: warm / day until hyprsunset's next scheduled switch
+            Quickshell.execDetached([Theme.scripts + "nightlight.sh", "toggle"]);
             setInfo({ nightLight: !info.nightLight });
             refreshSoon.restart();
         }

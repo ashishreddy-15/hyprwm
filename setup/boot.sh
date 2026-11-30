@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Horizon boot themes: the GRUB menu and the Plymouth splash (disk passphrase),
-# matching the lock screen and the SDDM login.
+# matching the lock screen.
 #
 #   GRUB      setup/boot/grub      -> /boot/grub2/themes/horizon/
 #                                     + /boot/grub2/custom.cfg (switches it on)

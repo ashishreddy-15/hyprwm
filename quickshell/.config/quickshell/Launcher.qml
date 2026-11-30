@@ -15,15 +15,7 @@ import Quickshell.Widgets
 //
 // Keys: Up/Down or Ctrl+K/J move, Enter picks, Escape closes,
 // Backspace on an empty query goes back to apps. Clicking outside closes.
-//
-//   qs ipc call launcher toggle
-//   qs ipc call launcher open apps|calc|emoji|clipboard   (again: close)
-//   qs ipc call launcher close
-//
-// Menu mode (a Quickshell `dmenu` for scripts): ~/.config/hypr/scripts/qs-dmenu
-// pipes options in, this writes the chosen line (or an empty line on cancel)
-// to a FIFO the script is reading:
-//   qs ipc call launcher dmenu PROMPT CURRENT OPTIONS_FILE OUT_FIFO
+// Keys reach it through Hyprland global shortcuts (Shortcuts.qml).
 Scope {
     id: root
 
@@ -37,7 +29,6 @@ Scope {
     readonly property string term: query.trim()
 
     function show(m) {
-        if (m !== "dmenu") answer("");   // a script waiting on a menu gets "cancelled"
         baseMode = m;
         query = "";
         selected = 0;
@@ -48,62 +39,10 @@ Scope {
         rise.from(-14);
         Qt.callLater(() => input.forceActiveFocus());
     }
-    function hide() { open = false; answer("") }
+    function hide() { open = false }
     function toggle() { if (open) hide(); else show("apps") }
     // the same key again closes it (Super+V, Super+C, Super+.)
     function toggleMode(m) { if (open && baseMode === m) hide(); else show(m) }
-
-    IpcHandler {
-        target: "launcher"
-        function toggle(): void { root.toggle() }
-        function open(mode: string): void { root.toggleMode(mode) }
-        function close(): void { root.hide() }
-        function dmenu(prompt: string, current: string, options: string, out: string): void {
-            root.answer("");
-            root.dmenuPrompt = prompt;
-            root.dmenuCurrent = current;
-            root.dmenuItems = [];
-            root.dmenuOut = out;
-            dmenuRead.command = ["cat", "--", options];
-            dmenuRead.running = true;
-            root.show("dmenu");
-        }
-    }
-
-    // ── Menu mode (for scripts) ──
-    property string dmenuPrompt: ""
-    property string dmenuCurrent: ""
-    property string dmenuOut: ""        // FIFO path while a script is waiting
-    property var dmenuItems: []
-    Process {
-        id: dmenuRead
-        stdout: StdioCollector {
-            onStreamFinished: {
-                root.dmenuItems = text.split("\n").filter(l => l !== "");
-                const i = root.dmenuItems.indexOf(root.dmenuCurrent);
-                if (i >= 0 && root.query === "") root.selected = i;
-            }
-        }
-    }
-    // Reply to the waiting script exactly once (empty = cancelled)
-    function answer(text) {
-        if (dmenuOut === "") return;
-        const out = dmenuOut;
-        dmenuOut = "";
-        Quickshell.execDetached(["sh", "-c", "printf '%s\\n' \"$1\" > \"$2\"", "sh", text, out]);
-    }
-    function dmenuResults() {
-        const words = term.toLowerCase().split(/\s+/).filter(w => w.length > 0);
-        const rows = dmenuItems
-            .filter(l => words.every(w => l.toLowerCase().indexOf(w) >= 0))
-            .map(l => ({ title: l, subtitle: l === dmenuCurrent ? "current" : "" }));
-        // Like rofi -dmenu: typed text that isn't an item can be returned as is
-        // (e.g. a custom size); the script decides whether it's valid. It comes
-        // first only when nothing matches, so "2" still picks 22 / 24 first.
-        if (term !== "" && dmenuItems.indexOf(term) < 0)
-            rows.push({ title: term, subtitle: "custom" });
-        return rows;
-    }
 
     // ── Apps ──
     function appResults() {
@@ -205,7 +144,6 @@ Scope {
         if (mode === "apps") return appResults();
         if (mode === "emoji") return emojiResults();
         if (mode === "clipboard") return clipResults();
-        if (mode === "dmenu") return dmenuResults();
         // calc: one row
         return calcResult !== "" ? [{ title: calcResult, subtitle: term + "  =", calc: true }] : [];
     }
@@ -216,7 +154,6 @@ Scope {
     function activate(i) {
         const r = results[i];
         if (!r) return;
-        if (mode === "dmenu") { answer(r.title); hide(); return; }
         hide();
         if (mode === "apps") {
             const e = r.entry;
@@ -360,7 +297,7 @@ Scope {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: input.text === ""
-                            text: root.mode === "apps" ? "search apps" : root.mode === "dmenu" ? "search" : root.mode === "calc" ? "expression"
+                            text: root.mode === "apps" ? "search apps" : root.mode === "calc" ? "expression"
                                 : root.mode === "emoji" ? "search emoji" : "search clipboard"
                             font: input.font
                             color: Theme.dim
@@ -377,7 +314,7 @@ Scope {
                                 root.selected = Math.max(0, root.selected - 1); event.accepted = true;
                             }
                             else if (event.key === Qt.Key_Delete && (event.modifiers & Qt.ShiftModifier)) { root.removeClip(root.selected); event.accepted = true; }
-                            else if (event.key === Qt.Key_Backspace && input.text === "" && root.baseMode !== "apps" && root.baseMode !== "dmenu") {
+                            else if (event.key === Qt.Key_Backspace && input.text === "" && root.baseMode !== "apps") {
                                 root.baseMode = "apps"; event.accepted = true;
                             }
                         }
@@ -388,7 +325,7 @@ Scope {
                         anchors.right: parent.right
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: root.mode === "apps" ? "" : root.mode === "dmenu" ? root.dmenuPrompt.toUpperCase() : root.mode.toUpperCase()
+                        text: root.mode === "apps" ? "" : root.mode.toUpperCase()
                         font.family: Theme.font
                         font.pixelSize: win.fontSize * 0.8
                         font.letterSpacing: 1.2
@@ -529,8 +466,7 @@ Scope {
                     topPadding: 2
                     spacing: win.fontSize * 1.4
                     Repeater {
-                        model: root.mode === "dmenu" ? [["↵", "choose"], ["type", "custom value"], ["esc", "back"]]
-                             : root.mode === "clipboard" ? [["↵", "copy"], ["⇧ del", "remove"], ["esc", "close"]]
+                        model: root.mode === "clipboard" ? [["↵", "copy"], ["⇧ del", "remove"], ["esc", "close"]]
                              : root.mode === "emoji" ? [["↵", "copy and type"], ["esc", "close"]]
                              : root.mode === "calc" ? [["↵", "copy result"], ["esc", "close"]]
                              : [["=", "calc"], [":", "emoji"], ["super v", "clipboard"], ["↵", "open"]]

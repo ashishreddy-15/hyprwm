@@ -29,7 +29,7 @@ hl.env("SDL_VIDEODRIVER", "wayland,x11")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 
--- Same as ~/.config/sway/environment: Java GUI apps render blank otherwise
+-- Java GUI apps render blank otherwise
 hl.env("_JAVA_AWT_WM_NONREPARENTING", "1")
 
 -- Default web browser

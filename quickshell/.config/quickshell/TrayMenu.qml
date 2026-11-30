@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Widgets
 
-// Horizon-styled menu for tray items (nm-applet, blueman-applet, ...).
+// Horizon-styled menu for tray items (any StatusNotifierItem app).
 // Replaces item.display(), which draws the menu with Qt's default widget
 // style and ignores this palette. Opens downward from the tray icon; clicking
 // outside closes it (popup grab). Submenus expand inline under their entry.

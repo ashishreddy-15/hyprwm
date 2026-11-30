@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Services.Polkit
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -21,9 +20,6 @@ import Quickshell.Widgets
 // nothing is kept. Only one agent can be registered per session: if
 // Quickshell can't register (another agent holds the session), hyprpolkitagent
 // is started instead so prompts always work.
-//
-//   qs ipc call polkit cancel     cancel the open request
-//   qs ipc call polkit status     "registered" / "not registered"
 Scope {
     id: root
 
@@ -58,12 +54,6 @@ Scope {
             console.warn("polkit: Quickshell agent not registered; starting hyprpolkitagent");
             Quickshell.execDetached(["systemctl", "--user", "start", "hyprpolkitagent"]);
         }
-    }
-
-    IpcHandler {
-        target: "polkit"
-        function cancel(): void { root.cancel() }
-        function status(): string { return agent.isRegistered ? "registered" : "not registered" }
     }
 
     PanelWindow {

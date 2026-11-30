@@ -3,7 +3,8 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// Horizon palette: the same tokens as ~/swaywm/colors.md, plus `sky`.
+// Horizon palette, plus `sky`. Its twin for Hyprland itself is
+// ~/.config/hypr/modules/palette.lua: change a colour in both.
 // Rules: accent = focus only; amber = a mode is on / warning; red = act now.
 Singleton {
     readonly property color bg:      "#0f110d"

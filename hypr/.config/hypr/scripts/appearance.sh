@@ -15,8 +15,8 @@
 #   appearance.sh --sync            re-apply the saved cursor to Hyprland and
 #                                   rewrite the GTK ini files
 #
-# gsettings (dconf) is the single source of truth, shared with the Sway
-# session: a change made here applies there too, and the other way round.
+# gsettings (dconf) is the single source of truth, read by GTK apps
+# and by Quickshell.
 # Note: Quickshell's own icons stay Papirus-Dark (pragma in shell.qml).
 set -euo pipefail
 

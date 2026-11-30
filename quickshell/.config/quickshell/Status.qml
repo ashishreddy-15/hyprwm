@@ -5,13 +5,14 @@ import Quickshell
 import Quickshell.Io
 
 // Session state the bar shows, plus the OSD request channel.
-// Modes are polled every 2 s (cheap: one pgrep + one file test).
+// REC and AWAKE are checked once at startup and then only when told to:
+// record.sh and keep-awake.sh run `qs ipc call status refresh` when they
+// start or stop something (one pgrep + one file test per check).
 Singleton {
     id: root
 
     property bool recording: false   // wf-recorder running (Shift+Print)
     property bool keepAwake: false   // hypridle without timeouts (keep-awake.sh)
-    property bool nightLight: false  // hyprsunset running (Super+N)
     property bool dnd: false         // notifications paused (Super+Shift+N)
     property bool barShown: true     // Super+B hides / shows the bar on every screen
     property bool focusMode: false   // Super+Shift+F: dnd + hidden bar + dimmed inactive windows
@@ -58,24 +59,32 @@ Singleton {
         if (!quiet) message(dnd ? "DO NOT DISTURB  ON" : "DO NOT DISTURB  OFF");
     }
 
-    function refresh() { if (!poll.running) poll.running = true }
+    // A request while a check is running gets a fresh check after it, so a
+    // change that lands mid-check isn't missed.
+    property bool _again: false
+    function refresh() { if (poll.running) _again = true; else poll.running = true }
+    Component.onCompleted: refresh()
+
+    IpcHandler {
+        target: "status"
+        function refresh(): void { root.refresh() }
+    }
 
     Process {
         id: poll
         command: ["sh", "-c",
             "pgrep -xu \"$USER\" wf-recorder >/dev/null && echo rec;" +
-            "[ -e \"$XDG_RUNTIME_DIR/hypr-keep-awake\" ] && echo awake;" +
-            "pgrep -xu \"$USER\" hyprsunset >/dev/null && echo night; true"]
+            "[ -e \"$XDG_RUNTIME_DIR/hypr-keep-awake\" ] && echo awake; true"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const t = text;
                 root.recording = t.indexOf("rec") >= 0;
                 root.keepAwake = t.indexOf("awake") >= 0;
-                root.nightLight = t.indexOf("night") >= 0;
             }
         }
+        onExited: if (root._again) { root._again = false; Qt.callLater(root.refresh) }
     }
 
-    Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
+    // a fallback: keep-awake.sh itself also asks for a refresh when it is done
     Timer { id: repoll; interval: 350; onTriggered: root.refresh() }
 }

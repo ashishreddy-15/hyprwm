@@ -1,4 +1,4 @@
--- Palette: the same tokens as ~/swaywm/colors.md (taken from the wallpaper),
+-- Palette: source of truth with quickshell/Theme.qml (taken from the wallpaper),
 -- plus `sky`, the photo's deep blue, used only as the far end of gradients.
 -- Rules: accent = focus only; amber = a mode is on / warning; red = act now.
 

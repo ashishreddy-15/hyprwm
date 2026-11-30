@@ -4,7 +4,7 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 
-// Tray drawer: "···" opens the tray icons inline (as in the Sway bar).
+// Tray drawer: "···" opens the tray icons inline.
 // Left click activates an item, right click opens its menu (TrayMenu.qml).
 Item {
     id: root

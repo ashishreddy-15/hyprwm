@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 
 // Power menu (Super+X), dropping out of the bar like the launcher.
@@ -10,8 +9,6 @@ import Quickshell.Wayland
 // Shut down close every app, so the first Enter only arms them (the row turns
 // amber and asks); a second Enter confirms. Moving or Escape cancels.
 // Keys: Up/Down or J/K, Enter, or the letter shown on each row.
-//
-//   qs ipc call power toggle
 Scope {
     id: root
 
@@ -45,11 +42,6 @@ Scope {
     Connections {
         target: Status
         function onPowerRequested() { root.show() }
-    }
-
-    IpcHandler {
-        target: "power"
-        function toggle(): void { root.toggle() }
     }
 
     PanelWindow {

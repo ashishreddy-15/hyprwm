@@ -4,24 +4,20 @@
 #   packages   the sdegler/hyprland COPR (limited to the Hyprland stack)
 #              and everything the configs and scripts call
 #   fonts      Maple Mono and Maple Mono NF, pinned by SHA-256
-#   configs    stow hypr foot kitty quickshell systemd zsh fastfetch into ~ (files in the way
+#   configs    stow hypr foot quickshell systemd zsh fastfetch into ~ (files in the way
 #              are moved to ~/.horizon-backup/<time>/ and recorded)
-#   extras     --wacom, --sddm, --boot (asks about the two themes)
+#   extras     --boot (asks about the boot themes)
 #   verify     power service, fonts, commands, Hyprland config
 #
 # Usage: ./install.sh [options]
 #   --dry-run         show what would be done, change nothing
 #   -y, --yes         don't ask; dnf also accepts new repo signing keys
-#   --wacom           also set up the Wacom pad buttons (udev rule)
-#   --sddm            also install the login theme (setup/sddm.sh)
 #   --boot            also install the GRUB and Plymouth themes (setup/boot.sh;
 #                     rebuilds the initramfs, read the README first)
 #   --greetd          log in with greetd (tuigreet, a text login) instead of SDDM
 #                     (setup/greetd.sh; ~40 MB less for the whole session)
 #   --lean            also turn off unused system services and tune for
 #                     idle power (setup/lean.sh; --dry-run there shows what)
-#   --themes          both themes: --sddm and --boot
-#   --no-themes       neither theme, and don't ask
 #   --skip-packages   leave dnf and the COPR alone
 #   --skip-fonts      don't download Maple Mono
 #   --restart         forget saved progress and run every step again
@@ -46,11 +42,11 @@ unset CDPATH
 
 REPO="$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")"
 readonly REPO
-readonly STOW_PACKAGES=(hypr foot kitty quickshell systemd zsh fastfetch)
+readonly STOW_PACKAGES=(hypr foot quickshell systemd zsh fastfetch)
 
 readonly COPR=sdegler/hyprland
 readonly COPR_ID="copr:copr.fedorainfracloud.org:sdegler:hyprland"
-# only these come from the COPR, so it can't replace Fedora's waybar or kitty
+# only these come from the COPR, so it can't replace Fedora's waybar
 readonly COPR_ONLY='hypr*,aquamarine*,xdg-desktop-portal-hyprland*,glaze*'
 readonly COPR_RESULTS="https://download.copr.fedorainfracloud.org/results/$COPR"
 
@@ -71,15 +67,13 @@ readonly DONE_DIR="$STATE_DIR/done"          # fingerprints of finished extras
 readonly MANIFEST="$STATE_DIR/backups.tsv"   # original path <TAB> backup path
 readonly LOG="$STATE_DIR/install.log"
 readonly BACKUP_ROOT="$HOME/.horizon-backup"
-readonly WACOM_RULE=/etc/udev/rules.d/70-wacom-pad.rules
 
 readonly MIN_ROOT_MB=2048 MIN_HOME_MB=1024
 
 # options that are saved so that a resumed run does the same job
-readonly SAVED_OPTS=(PACKAGES FONTS WACOM SDDM BOOT LEAN GREETD)
+readonly SAVED_OPTS=(PACKAGES FONTS BOOT LEAN GREETD)
 DRY=0 YES=0 RESTART=0 MODE=install
-PACKAGES=1 FONTS=1 WACOM=0 SDDM=0 BOOT=0 LEAN=0 GREETD=0
-ASK_THEMES=1
+PACKAGES=1 FONTS=1 BOOT=0 LEAN=0 GREETD=0
 
 CURRENT_STEP="startup"
 TMP_DIRS=()
@@ -244,7 +238,7 @@ free_mb() { df -Pm -- "$1" | awk 'NR==2 {print $4}'; }
 package_list() {
     local pkgs=(
         # Hyprland stack (COPR)
-        hyprland hyprlock hypridle hyprpicker hyprpolkitagent hyprsunset
+        hyprland hyprlock hypridle hyprpolkitagent hyprsunset
         xdg-desktop-portal-hyprland
         # shell, terminal, file manager
         quickshell qt6-qt5compat qt6-qtmultimedia qt6-qtsvg foot nautilus
@@ -252,7 +246,7 @@ package_list() {
         # used by the binds, the bar and the scripts
         stow swaybg jq grim slurp wl-clipboard cliphist wtype wf-recorder
         brightnessctl ddcutil playerctl qalculate libnotify
-        network-manager-applet blueman wireplumber upower
+        network-manager-applet wireplumber upower
         xdg-user-dirs glib2 gsettings-desktop-schemas fontconfig procps-ng util-linux
         pciutils python3-gobject
         # the shell: zsh with its two plugins, fzf, zoxide, fd, bat, and fastfetch
@@ -264,9 +258,7 @@ package_list() {
     # setup/lean.sh has replaced tuned with it, else Fedora's tuned-ppd
     if rpm -q --quiet power-profiles-daemon; then pkgs+=(power-profiles-daemon)
     else pkgs+=(tuned tuned-ppd); fi
-    if (( WACOM )); then pkgs+=(python3-evdev); fi
     if (( GREETD )); then pkgs+=(greetd tuigreet terminus-fonts-console); fi
-    if (( SDDM ));  then pkgs+=(sddm ImageMagick); fi
     if (( BOOT ));  then pkgs+=(plymouth-plugin-script python3-pillow grub2-tools-extra); fi
     printf '%s\n' "${pkgs[@]}"
 }
@@ -427,43 +419,6 @@ step_configs() {
         || warn "couldn't enable foot-server.socket; terminals fall back to plain foot"
 }
 
-step_wacom() {
-    local tmp
-    new_tmp tmp
-    cat >"$tmp/rule" <<'RULES'
-SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Wacom Intuos BT S Pad", TAG+="uaccess"
-KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
-RULES
-    note "this lets the logged-in user read the pad and create virtual input devices (/dev/uinput)"
-    if cmp -s "$tmp/rule" "$WACOM_RULE"; then
-        ok "$WACOM_RULE is in place"
-    elif [[ -e $WACOM_RULE ]]; then
-        warn "$WACOM_RULE exists with other content; left as it is"
-        return
-    else
-        need_sudo
-        run "$AS_ROOT" install -m 644 -o root -g root -- "$tmp/rule" "$WACOM_RULE"
-        mark_done wacom-rule created      # so --uninstall only removes our own
-    fi
-    # repeated every time: a cut-off run may have stopped before the reload
-    need_sudo
-    run "$AS_ROOT" udevadm control --reload
-    run "$AS_ROOT" udevadm trigger --subsystem-match=input --subsystem-match=misc
-}
-
-step_sddm() {
-    local fp
-    fp=$(fingerprint "$REPO/setup/sddm.sh" "$REPO/setup/sddm" "$REPO/hypr/.config/hypr/wallpaper.jpg")
-    if is_done sddm "$fp" && [[ -f /usr/share/sddm/themes/horizon/Main.qml \
-                              && -f /etc/sddm.conf.d/20-horizon.conf ]]; then
-        ok "login theme is up to date"; return
-    fi
-    if (( DRY )); then note "[dry-run] $REPO/setup/sddm.sh"; return; fi
-    need_sudo
-    if "$REPO/setup/sddm.sh"; then mark_done sddm "$fp"
-    else FAILED+=("login theme (setup/sddm.sh)"); fi
-}
-
 step_boot() {
     local fp status=0
     fp=$(fingerprint "$REPO/setup/boot.sh" "$REPO/setup/boot" "$REPO/hypr/.config/hypr/wallpaper.jpg")
@@ -523,7 +478,7 @@ step_verify() {
     done
     for c in Hyprland hyprctl hypridle hyprlock hyprsunset qs foot footclient zsh stow swaybg jq grim slurp wl-copy \
              cliphist wtype wf-recorder brightnessctl ddcutil playerctl qalc notify-send \
-             nm-applet blueman-applet wpctl nautilus; do
+             nm-applet wpctl nautilus; do
         command -v "$c" >/dev/null || missing+=("$c")
     done
     (( ${#missing[@]} == 0 )) || warn "commands not found: ${missing[*]}"
@@ -562,15 +517,10 @@ uninstall() {
         if (( ! DRY )); then mv -- "$MANIFEST" "$MANIFEST.restored-$(date +%s)"; fi
     fi
 
-    if is_done wacom-rule created && [[ -e $WACOM_RULE ]]; then
-        need_sudo
-        run "$AS_ROOT" rm -f -- "$WACOM_RULE"
-        run "$AS_ROOT" udevadm control --reload
-    fi
     if (( ! DRY )); then rm -rf -- "$SESSION" "$DONE_DIR"; fi
     ok "configs removed"
     note "left in place: packages, the $COPR COPR, fonts in $FONT_DIR, the power profile daemon"
-    note "themes have their own removal: setup/sddm.sh --uninstall, setup/boot.sh --uninstall"
+    note "the boot themes have their own removal: setup/boot.sh --uninstall"
 }
 
 # ═══ main ═══════════════════════════════════════════════════════════════════
@@ -581,13 +531,9 @@ parse_args() {
         case $a in
             --dry-run)       DRY=1 ;;
             -y|--yes)        YES=1 ;;
-            --wacom)         WACOM=1 ;;
-            --sddm)          SDDM=1 ;;
             --boot)          BOOT=1 ;;
             --lean)          LEAN=1 ;;
             --greetd)        GREETD=1 ;;
-            --themes)        SDDM=1 BOOT=1 ;;
-            --no-themes)     ASK_THEMES=0 ;;
             --skip-packages) PACKAGES=0 ;;
             --skip-fonts)    FONTS=0 ;;
             --restart)       RESTART=1 ;;
@@ -603,26 +549,22 @@ parse_args() {
 resume_session() {
     [[ -f $SESSION ]] || return 0
     if (( RESTART )); then return 0; fi
-    local new_greetd=$GREETD new_lean=$LEAN new_wacom=$WACOM new_sddm=$SDDM new_boot=$BOOT new_packages=$PACKAGES new_fonts=$FONTS
+    local new_greetd=$GREETD new_lean=$LEAN new_boot=$BOOT new_packages=$PACKAGES new_fonts=$FONTS
     load_session
     if (( new_lean ));  then LEAN=1; fi
     if (( new_greetd )); then GREETD=1; fi
-    if (( new_wacom )); then WACOM=1; fi
-    if (( new_sddm ));  then SDDM=1; fi
     if (( new_boot ));  then BOOT=1; fi
     if (( ! new_packages )); then PACKAGES=0; fi
     if (( ! new_fonts ));    then FONTS=0; fi
     echo "${C_B}Resuming the unfinished run.${C_0} (--restart starts over)"
 }
 
-# The themes change system files, so they are never installed without a yes.
-# Not asked when resuming, when a theme flag was given, or with nobody to answer.
-choose_themes() {
-    (( ASK_THEMES && ! SDDM && ! BOOT && ! YES && ! DRY )) || return 0
+# The boot themes change system files, so they are never installed without a yes.
+# Not asked when resuming, when --boot was given, or with nobody to answer.
+choose_boot() {
+    (( ! BOOT && ! YES && ! DRY )) || return 0
     [[ -t 0 ]] || return 0
-    echo "Optional themes (both need root):"
-    if confirm "Install the login screen theme (SDDM)?"; then SDDM=1; fi
-    if confirm "Install the boot themes (GRUB menu and splash; rebuilds the initramfs)?"; then BOOT=1; fi
+    if confirm "Install the boot themes (GRUB menu and splash; needs root, rebuilds the initramfs)?"; then BOOT=1; fi
 }
 
 set_signal_traps() {
@@ -651,15 +593,13 @@ main() {
     echo "${C_B}Horizon installer${C_0}: $REPO -> $HOME"
     (( ! DRY )) || echo "Dry run: nothing will be changed."
     # before preflight and the package step, which depend on the choice
-    if (( ! resuming )); then choose_themes; fi
+    if (( ! resuming )); then choose_boot; fi
     preflight
 
     local steps=() i=0 s
     if (( PACKAGES )); then steps+=("packages:Packages"); fi
     if (( FONTS ));    then steps+=("fonts:Fonts"); fi
     steps+=("configs:Configs")
-    if (( WACOM )); then steps+=("wacom:Wacom pad buttons"); fi
-    if (( SDDM ));  then steps+=("sddm:Login theme"); fi
     if (( BOOT ));  then steps+=("boot:Boot themes"); fi
     if (( LEAN ));  then steps+=("lean:Lower resource use"); fi
     if (( GREETD )); then steps+=("greetd:Login (greetd)"); fi
@@ -670,8 +610,8 @@ main() {
     confirm "Continue?" || return 0
 
     if (( RESTART && ! DRY )); then
-        # keeps the backup manifest and the record of the udev rule we created
-        rm -f -- "$SESSION" "$DONE_DIR/sddm" "$DONE_DIR/boot"
+        # keeps the backup manifest
+        rm -f -- "$SESSION" "$DONE_DIR/boot"
         if [[ -d $FONT_DIR ]]; then rm -f -- "$FONT_DIR"/*/.sha256; fi
     fi
     log "--- run started: $*"
@@ -709,13 +649,11 @@ zsh is set up; make it your shell with:  chsh -s /usr/bin/zsh
 
 Set for the original machine; change them if yours differs:
     monitors     ~/.config/hypr/modules/monitors.lua  (eDP-1 + a Samsung 27")
-    pen screen   ~/.config/hypr/modules/tablet.lua
-    night light  ~/.config/hypr/scripts/nightlight.py (TZ, LAT, LON)
+    night light  ~/.config/hypr/hyprsunset.conf (switch times for your sunrise and sunset)
 EOF
-    if (( ! SDDM || ! BOOT )); then
+    if (( ! BOOT )); then
         printf '\nNot installed in this run:\n'
-        (( SDDM )) || echo "    login screen theme     ./install.sh --sddm"
-        (( BOOT )) || echo "    GRUB and boot splash   ./install.sh --boot"
+        echo "    GRUB and boot splash   ./install.sh --boot"
     fi
 }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================
-# Brightness of the focused monitor (Hyprland port of Sway's brightness.sh)
+# Brightness of the focused monitor
 #
 # Usage: brightness.sh <up|down> [step]
 #   Laptop panel (eDP*): brightnessctl, never below 1%

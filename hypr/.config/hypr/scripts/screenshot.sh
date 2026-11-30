@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Screenshot → save to the screenshots folder AND copy to the clipboard.
-# (grimshot only works on Sway; this does the same with grim + slurp.)
+# (grim + slurp.)
 #
 #   screenshot.sh output   focused monitor        (Print)
 #   screenshot.sh window   focused window         (Alt+Print)

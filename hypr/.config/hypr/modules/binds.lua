@@ -1,13 +1,11 @@
 -- ── Key bindings ─────────────────────────────────────────────
--- Ported from ~/swaywm/sway/.config/sway/config (+ config.d).
--- Differences from Sway:
---   Super+W/S    tabbed/stacking → Super+G window group, Super+S next tab
+-- Layout notes:
+--   Super+G      window group (tabbed), Super+S next tab
 --                (Super+W opens Zen Browser, Super+E Nautilus, Super+B toggles the bar)
---   Super+Shift+B / Super+Shift+V  split → choose where the next window opens
---   Super+E      toggle split → Super+T
---   Super+minus  scratchpad → special workspace "scratch"
---   Super+A      focus parent: dropped (Hyprland has no container tree)
---   Super+R      resize mode → Super+Ctrl+HJKL resizes directly
+--   Super+Shift+B / Super+Shift+V  choose where the next window opens
+--   Super+T      toggle split
+--   Super+minus  scratchpad: special workspace "scratch"
+--   Super+Ctrl+HJKL resizes directly (no resize mode)
 -- Menus and notifications are Quickshell, reached through Hyprland's global
 -- shortcuts (no process per key press; see quickshell/Shortcuts.qml).
 
@@ -65,7 +63,7 @@ for k, dir in pairs(dirs) do
 end
 
 -- ── Workspaces ──
--- Super+N goes there; Super+Shift+N sends the window and stays (as in Sway)
+-- Super+N goes there; Super+Shift+N sends the window and stays
 for i = 1, 10 do
     local k = tostring(i % 10)
     hl.bind(key(k),             hl.dsp.focus({ workspace = i }))
@@ -90,7 +88,7 @@ hl.bind(key("minus"),         hl.dsp.workspace.toggle_special("scratch"))
 hl.bind(key("SHIFT + minus"), hl.dsp.window.move({ workspace = "special:scratch", follow = false }))
 
 -- ── Resize: Super+Ctrl+HJKL / arrows (held keys repeat) ──
--- Replaces Sway's Super+R resize mode: Super = focus, +Shift = move, +Ctrl = resize.
+-- Super = focus, +Shift = move, +Ctrl = resize.
 -- H/L shrink/grow width, K/J shrink/grow height.
 local step = 20
 local resize = { h = { -step, 0 }, j = { 0, step }, k = { 0, -step }, l = { step, 0 },
@@ -126,7 +124,7 @@ hl.bind("CTRL + Print",  exec(scripts .. "screenshot.sh area"))
 hl.bind("SHIFT + Print", exec(scripts .. "record.sh"))
 
 -- ── Tools ──
-hl.bind(key("n"),               exec(scripts .. "nightlight.py toggle")) -- warm / day, until the next sunrise or sunset
+hl.bind(key("n"),               exec(scripts .. "nightlight.sh toggle")) -- warm / day, until the next sunrise or sunset
 hl.bind(key("grave"),           qs("notif-history"))
 hl.bind(key("SHIFT + grave"),   qs("notif-clear"))
 hl.bind(key("SHIFT + n"),       qs("dnd"))

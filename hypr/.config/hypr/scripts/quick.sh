@@ -28,7 +28,7 @@ state() {
         devices=${#connected[@]}
         device=${connected[0]:-}
     fi
-    [[ $("$here/nightlight.py" state 2>/dev/null) == warm ]] && night=warm
+    [[ $("$here/nightlight.sh" state 2>/dev/null) == warm ]] && night=warm
     if pct=$(brightnessctl -c backlight -m 2>/dev/null | cut -d, -f4 | tr -d '%') && [[ $pct =~ ^[0-9]+$ ]]; then
         laptop=$pct
     fi

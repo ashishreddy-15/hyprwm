@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
 
-# Horizon palette (quickshell Theme.qml / ~/swaywm/colors.md)
+# Horizon palette (quickshell Theme.qml / hypr modules/palette.lua)
 GROUND = (0x13, 0x16, 0x0F)
 DIM    = (0x5A, 0x61, 0x52)
 MUTED  = (0x8C, 0x93, 0x84)
