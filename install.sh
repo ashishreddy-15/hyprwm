@@ -4,7 +4,7 @@
 #   packages   the sdegler/hyprland COPR (limited to the Hyprland stack)
 #              and everything the configs and scripts call
 #   fonts      Maple Mono and Maple Mono NF, pinned by SHA-256
-#   configs    stow hypr foot kitty quickshell systemd zsh into ~ (files in the way
+#   configs    stow hypr foot kitty quickshell systemd zsh fastfetch into ~ (files in the way
 #              are moved to ~/.horizon-backup/<time>/ and recorded)
 #   extras     --wacom, --sddm, --boot (asks about the two themes)
 #   verify     power service, fonts, commands, Hyprland config
@@ -46,7 +46,7 @@ unset CDPATH
 
 REPO="$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")"
 readonly REPO
-readonly STOW_PACKAGES=(hypr foot kitty quickshell systemd zsh)
+readonly STOW_PACKAGES=(hypr foot kitty quickshell systemd zsh fastfetch)
 
 readonly COPR=sdegler/hyprland
 readonly COPR_ID="copr:copr.fedorainfracloud.org:sdegler:hyprland"
@@ -255,8 +255,8 @@ package_list() {
         network-manager-applet blueman wireplumber upower
         xdg-user-dirs glib2 gsettings-desktop-schemas fontconfig procps-ng util-linux
         pciutils python3-gobject
-        # the shell: zsh with its two plugins, fzf, zoxide, fd and bat
-        zsh zsh-autosuggestions zsh-syntax-highlighting fzf zoxide fd-find bat
+        # the shell: zsh with its two plugins, fzf, zoxide, fd, bat, and fastfetch
+        zsh zsh-autosuggestions zsh-syntax-highlighting fzf zoxide fd-find bat fastfetch
         # needed by this installer
         curl unzip
     )

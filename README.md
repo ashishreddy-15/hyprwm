@@ -215,10 +215,11 @@ The sections below describe the same steps by hand.
 | `systemd`    | `~/.config/systemd/user` | `hyprland-session.target` (needed for xdg-desktop-portal), drop-ins keeping kanshi and the accessibility bus (at-spi) out of Hyprland, and the on-demand Bluetooth pairing agent |
 | `foot`       | `~/.config/foot`        | the terminal, in server mode: `foot-server.socket` starts one server on the first window, and every window is a `footclient` (a few MB each; a kitty window cost ~115 MB) |
 | `zsh`        | `~/.zshenv`, `~/.config/zsh` | the shell: plain zsh, no framework (a terminal starts in a few ms): a prompt with the git branch, time taken and exit code that starts no programs, history shared between terminals, fzf (Ctrl+R, Ctrl+T, Alt+C), zoxide (`z`), autosuggestions and syntax highlighting from Fedora, your aliases. It also sets foot's window title to the folder or the running command. `chsh -s /usr/bin/zsh` makes it your shell |
+| `fastfetch`  | `~/.config/fastfetch`   | `fastfetch`: the wallpaper's horizon (stars, the volcano, the blue band over the amber glow) drawn in the terminal's colours, then the system in the bar's style: grey lowercase labels, meters before their numbers (accent, amber from 70%, red from 90%), Hyprland, Quickshell, the displays, login, terminal font and the Appearance theme. Not started by zsh, so terminals stay fast |
 | `kitty`      | `~/.config/kitty`       | kitty's config, same font and colours, kept for switching back (install kitty, and launch it instead of `scripts/term.sh` in `modules/binds.lua`) |
 
 ```sh
-cd ~/hyprwm && stow hypr foot kitty quickshell systemd zsh
+cd ~/hyprwm && stow hypr foot kitty quickshell systemd zsh fastfetch
 systemctl --user enable foot-server.socket
 ```
 

@@ -1,0 +1,78 @@
+// fastfetch for the Horizon setup: run `fastfetch`.
+//
+// On top, the wallpaper's scene (horizon.txt): stars, the volcano, the blue
+// band of the sky over the amber glow on the horizon. Below it, the system in
+// the bar's style: lowercase labels in grey, values in the text colour, meters
+// before their numbers.
+//
+// Colours are the terminal's palette slots (foot.ini), so they are the
+// Horizon colours: 8 grey for labels and the meters' track, 4 accent, 3 amber,
+// 1 red. Meters follow the bar's rules: accent while fine, amber as a warning
+// (from 70%), red when it needs you (from 90%; the battery the other way round).
+//
+// The font line has no size: foot.ini sets it, but scripts/term.sh opens windows
+// on the external monitor smaller, which fastfetch can't see.
+//
+// It isn't started by zsh, so a new terminal stays fast. A run takes ~70 ms,
+// most of it `qs --version`.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "file",
+    "source": "~/.config/fastfetch/horizon.txt",
+    "position": "top",
+    "padding": { "top": 1, "left": 2 },
+    // $1 sky band, $2 the volcano, $3 the glow, $4 stars
+    "color": { "1": "34", "2": "90", "3": "33", "4": "37" }
+  },
+  "display": {
+    "separator": "",
+    "key": { "width": 12 },
+    "color": { "keys": "90", "title": "default", "output": "default" },
+    "size": { "ndigits": 1, "binaryPrefix": "jedec" },  // GB, as in the bar
+    // 1 number + 2 bar + 8 number in the state colour + 16 one-colour bar
+    "percent": { "type": 27, "width": 4, "green": "34", "yellow": "33", "red": "31" },
+    "bar": {
+      "char": { "elapsed": "━", "total": "━" },
+      "width": 10,
+      "border": { "left": "", "right": "" },
+      "color": { "total": "90" }
+    }
+  },
+  "modules": [
+    { "type": "title", "format": "  {#1}{user-name}{#}{#90}@{#}{host-name}" },
+    "break",
+
+    // system
+    { "type": "os", "key": "  os", "format": "{name} {version-id}" },
+    { "type": "kernel", "key": "  kernel", "format": "{release}" },
+    { "type": "packages", "key": "  packages", "format": "{rpm} rpm{?flatpak-all} {#90}·{#} {flatpak-all} flatpak{?}" },
+    { "type": "uptime", "key": "  uptime" },
+    "break",
+
+    // hardware
+    { "type": "host", "key": "  host", "format": "{family}" },
+    // the model without (R), (TM) and "@ 1.2GHz"
+    { "type": "command", "key": "  cpu", "shell": "/bin/sh", "text": "printf '%s \\033[90m·\\033[0m %s threads' \"$(sed -n '/^model name/{s/^[^:]*: //;s/([RrTtMm]*)//g;s/ CPU//;s/ @.*//;p;q}' /proc/cpuinfo | tr -s ' ')\" \"$(nproc)\"" },
+    { "type": "gpu", "key": "  gpu", "format": "{name}" },
+    { "type": "memory", "key": "  mem", "percent": { "green": 70, "yellow": 90 }, "format": "{percentage-bar}{percentage}  {#90}{used} / {total}{#}" },
+    { "type": "disk", "key": "  disk", "folders": "/", "percent": { "green": 70, "yellow": 90 }, "format": "{size-percentage-bar}{size-percentage}  {#90}{size-used} / {size-total}{#}" },
+    { "type": "battery", "key": "  battery", "percent": { "green": 30, "yellow": 15 }, "format": "{capacity-bar}{capacity}  {#90}{status}{?time-formatted} · {time-formatted} left{?}{#}" },
+    "break",
+
+    // desktop
+    { "type": "wm", "key": "  wm", "format": "{pretty-name} {version}" },
+    { "type": "command", "key": "  bar", "shell": "/bin/sh", "text": "qs --version 2>/dev/null | sed -n '1s/,.*//p'" },
+    { "type": "display", "key": "  display", "compactType": "original-with-refresh-rate" },
+    { "type": "lm", "key": "  login", "format": "{service}" },
+    { "type": "terminal", "key": "  terminal", "format": "{pretty-name} {version}" },
+    { "type": "terminalfont", "key": "  font", "format": "{name}" },
+    { "type": "shell", "key": "  shell", "format": "{pretty-name} {version}" },
+    // what Settings > Appearance set (gsettings, shared with the Sway session)
+    { "type": "command", "key": "  theme", "shell": "/bin/sh", "text": "g() { gsettings get org.gnome.desktop.interface $1 | tr -d \"'\"; }; printf '%s \\033[90m·\\033[0m %s icons \\033[90m·\\033[0m %s cursor' \"$(g gtk-theme)\" \"$(g icon-theme)\" \"$(g cursor-theme)\"" },
+    "break",
+
+    { "type": "colors", "symbol": "circle", "paddingLeft": 2 },
+    "break"
+  ]
+}
