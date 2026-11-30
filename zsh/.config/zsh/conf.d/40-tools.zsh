@@ -1,7 +1,8 @@
-# fzf, zoxide and bat:
+# fzf, zoxide, bat and SDKMAN:
 #   Ctrl+R       search the history          Ctrl+T    pick files into the command line
 #   Alt+C        go into a folder below       ** Tab    fuzzy completion, e.g. `nvim **<Tab>`
 #   z <part>     jump to a folder you use     zi        pick one with fzf
+#   sdk ...      SDKMAN (Java, Maven): loaded the first time you use it
 # Kept fast: fzf's key bindings come from the files the package ships, and
 # zoxide's setup is cached to a file (rebuilt when zoxide is updated).
 
@@ -36,4 +37,10 @@ if (( $+commands[zoxide] )); then
     fi
     source "$__zcache"      # records a folder only when you change folder
     unset __zcache
+fi
+
+# SDKMAN's own setup takes longer than the rest of zsh, so `sdk` loads it the
+# first time you run it. java and mvn are on the PATH already (.zshenv).
+if [[ -s $SDKMAN_DIR/bin/sdkman-init.sh ]]; then
+    sdk() { unfunction sdk; source "$SDKMAN_DIR/bin/sdkman-init.sh" && sdk "$@" }
 fi
