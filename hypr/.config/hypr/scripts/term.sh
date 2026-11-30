@@ -11,7 +11,7 @@
 # On the external monitor the font is smaller: it has ~108 pixels per inch
 # against the laptop's ~162, so the same size looks half as big again there.
 # A window moved to the other screen keeps its size. The laptop's size is
-# foot.ini's (11.5).
+# foot.ini's (11).
 EXTERNAL_FONT="Maple Mono NF:size=10"
 
 dir=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
