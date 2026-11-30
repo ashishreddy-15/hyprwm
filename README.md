@@ -5,7 +5,7 @@ Quickshell provides the bar, launcher, notifications, settings and lock screen,
 and the same look carries through GRUB, the boot splash, the login and the
 terminal.
 
-![Desktop: the dusk wallpaper, the bar, a notification and the launcher](docs/screenshot.png)
+![Desktop: the launcher and Quick settings open over the dusk wallpaper, below the bar](docs/screenshot.png)
 
 ## Contents
 
@@ -38,7 +38,9 @@ terminal.
 - **Light on resources**: panels load only when opened, and system stats refresh
   only while they are on screen.
 
-![Working: Neovim and a terminal tiled side by side](docs/screenshot-work.png)
+![Two tiled windows: fastfetch in foot, and Neovim with the Horizon colorscheme](docs/screenshot-work.png)
+
+![The polkit password prompt over the blurred desktop](docs/screenshot-polkit.jpg)
 
 ## Requirements
 
