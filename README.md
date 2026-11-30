@@ -92,11 +92,6 @@ up; both wrap), let go of Alt to switch. A quick Alt+Tab switches to the
 window you used before. If you let go of Alt before the list appears, it
 stays open with your choice: press Enter or tap Alt.
 
-**Ambient screen.** After two minutes without input, every screen fades to the
-wallpaper with the clock large in the sky, as on the lock screen. Any key or
-mouse movement brings the desktop back. The lock screen still comes at five
-minutes, and nothing changes while keep-awake is on.
-
 **Lock screen** (`Super+Shift+Escape`, and after 5 idle minutes or before
 sleep). Quickshell's own, in the same style: the clock in the sky above the
 mountain, the password as dots over the horizon line (red after a wrong one),
@@ -139,7 +134,7 @@ The values were tuned from frame-by-frame screen recordings (wf-recorder at
 - New windows fade in fast, so the bright horizon band doesn't flash through.
 - Panels are mapped only while open or fading out, and fade in ahead of
   their rise. Keeping them mapped while closed opened them a frame sooner but
-  held ~250 MB of graphics memory (the old overview and the ambient screen were
+  held ~250 MB of graphics memory (the old overview and ambient screen were
   full-screen), so memory won.
 - Keys reach Quickshell through Hyprland's global shortcuts
   (`Shortcuts.qml`), not by starting `qs ipc` per key press.
